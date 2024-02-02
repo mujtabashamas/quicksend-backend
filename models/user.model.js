@@ -5,11 +5,11 @@ var bcrypt = require('bcrypt-nodejs');
 var UserSchema = new Schema({
   firstName: {
     type: String,
-    required: true,
+    default: ''
   },
   lastName: {
     type: String,
-    required: true,
+    default: ''
   },
   email: {
     type: String,
@@ -17,6 +17,7 @@ var UserSchema = new Schema({
   },
   password: {
     type: String,
+    required: true,
   },
   isVerified: {
     type: Boolean,

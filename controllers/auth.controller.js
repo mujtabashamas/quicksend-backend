@@ -3,9 +3,15 @@ const jwt = require('jsonwebtoken');
 const userModel = require('../models/user.model');
 const { v4: uuidv4 } = require('uuid');
 
-// **************************************Create New User*****************************
-const signup = async (req, res) => {
-  const { email, password, firstName, lastName } = req.body; // JS object destructure
+function addDays(date, days) {
+  days = parseInt(days[0]);
+  var result = new Date(date);
+  result.setDate(result.getDate() + days);
+  return result.getTime();
+}
+
+const register = async (req, res) => {
+  const { email, password } = req.body; // JS object destructure
 
   try {
     if (!req.body.password) {
@@ -23,20 +29,17 @@ const signup = async (req, res) => {
       user = new userModel({
         email: email,
         code,
-        firstName: firstName,
-        lastName: lastName,
         password,
         role: "user"
       });
       user = await user.save();
 
       const payload = {
-        // It is data send in token
         user: {
           _id: user._id,
         },
       };
-      const token = jwt.sign(payload, CONSTANTS.TOKEN_SECRET, {
+      const accessToken = jwt.sign(payload, CONSTANTS.TOKEN_SECRET, {
         expiresIn: CONSTANTS.TOKEN_EXPIRY,
       });
       const refreshToken = jwt.sign(payload, CONSTANTS.REFRESH_TOKEN_SECRET, { expiresIn: CONSTANTS.REFRESH_TOKEN_EXPIRY })
@@ -46,18 +49,24 @@ const signup = async (req, res) => {
 
       let verifyLink = `${CONSTANTS.APP_URL}/api/auth/verify?code=${code}`;
       console.log(verifyLink);
-      // let template = accountCreationTemplate('Verify Email', name, verifyLink);
-      // await sendMail(email, "Verify Email", template);
 
-      // return the information including token as JSON
+      let result = {
+        id: user._id,
+        role: user.role,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        isSubscribed: user.isSubscribed,
+        isBlocked: user.isBlocked,
+        accessToken,
+        refreshToken,
+        tokenExpiry,
+        refreshTokenExpiry,
+      };
+
       return res.status(200).json({
         message: 'User signup successfully',
-        result: {
-          token,
-          refreshToken,
-          tokenExpiry,
-          refreshTokenExpiry,
-        },
+        result
       });
     }
   } catch (error) {
@@ -66,14 +75,7 @@ const signup = async (req, res) => {
   }
 };
 
-function addDays(date, days) {
-  days = parseInt(days[0]);
-  var result = new Date(date);
-  result.setDate(result.getDate() + days);
-  return result.getTime();
-}
-
-const signin = async (req, res) => {
+const login = async (req, res) => {
   // //console.log(req.body);
   const { email, password } = req.body; // JS object destructure
   try {
@@ -90,15 +92,13 @@ const signin = async (req, res) => {
     // check if password matches
     user.comparePassword(password, function (err, isMatch) {
       if (isMatch && !err) {
-        // if user is found and password is right create a token
         //get webtoken
         const payload = {
-          // It is data send in token
           user: {
             _id: user._id,
           },
         };
-        const token = jwt.sign(payload, CONSTANTS.TOKEN_SECRET, {
+        const accessToken = jwt.sign(payload, CONSTANTS.TOKEN_SECRET, {
           expiresIn: CONSTANTS.TOKEN_EXPIRY,
         });
         const refreshToken = jwt.sign(payload, CONSTANTS.REFRESH_TOKEN_SECRET, { expiresIn: CONSTANTS.REFRESH_TOKEN_EXPIRY })
@@ -106,15 +106,23 @@ const signin = async (req, res) => {
         let tokenExpiry = addDays(new Date(), CONSTANTS.TOKEN_EXPIRY);
         let refreshTokenExpiry = addDays(new Date(), CONSTANTS.REFRESH_TOKEN_EXPIRY);
 
-        // return the information including token as JSON
+        let result = {
+          id: user._id,
+          role: user.role,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          isSubscribed: user.isSubscribed,
+          isBlocked: user.isBlocked,
+          accessToken,
+          refreshToken,
+          tokenExpiry,
+          refreshTokenExpiry,
+        };
+
         return res.status(200).json({
           message: 'User login successfully',
-          result: {
-            token,
-            refreshToken,
-            tokenExpiry,
-            refreshTokenExpiry,
-          },
+          result
         });
       } else {
         return res.status(401).send({
@@ -213,12 +221,11 @@ const checkRefreshToken = async (req, res) => {
     };
 
     const payload = {
-      // It is data send in token
       user: {
         _id: user._id,
       },
     };
-    const token = jwt.sign(payload, CONSTANTS.TOKEN_SECRET, {
+    const accessToken = jwt.sign(payload, CONSTANTS.TOKEN_SECRET, {
       expiresIn: CONSTANTS.TOKEN_EXPIRY,
     });
     const newRefreshToken = jwt.sign(payload, CONSTANTS.REFRESH_TOKEN_SECRET, { expiresIn: CONSTANTS.REFRESH_TOKEN_EXPIRY })
@@ -229,7 +236,7 @@ const checkRefreshToken = async (req, res) => {
     return res.status(200).json({
       message: 'Token Refreshed',
       result: {
-        token,
+        accessToken,
         refreshToken: newRefreshToken,
         tokenExpiry,
         refreshTokenExpiry,
@@ -289,8 +296,8 @@ const updateAuthPassword = async (req, res, next) => {
 };
 
 module.exports = {
-  signin,
-  signup,
+  login,
+  register,
   checkToken,
   updateAuthPassword,
   checkRefreshToken,

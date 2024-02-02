@@ -7,8 +7,8 @@ const { check } = require('express-validator');
 const jwt = require("jsonwebtoken");
 
 const {
-  signin,
-  signup,
+  login,
+  register,
   checkRefreshToken,
   checkToken,
   updateAuthPassword,
@@ -16,27 +16,20 @@ const {
   resendEmail
 } = require('../controllers/auth.controller');
 
-function addDays(date, days) {
-  days = parseInt(days[0]);
-  var result = new Date(date);
-  result.setDate(result.getDate() + days);
-  return result.getTime();
-}
-
-router.post('/signup', [
+router.post('/register', [
   check('email', 'Valid email require').isEmail(),
   check('password', 'Enter password atleat 6 character long').isLength({
     min: 6,
   }),
-], signup);
+], register);
 
 //SignIn
-router.post('/signin', [
+router.post('/login', [
   check('email', 'Valid email require').isEmail(),
   check('password', 'Enter password atleat 6 character long').isLength({
     min: 6,
   }),
-], signin);
+], login);
 
 router.get('/check', authorization, checkToken);
 router.post('/password', authorization, updateAuthPassword);
