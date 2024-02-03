@@ -42,6 +42,15 @@ var UserSchema = new Schema({
   code: {
     type: String
   },
+  codeExpire: {
+    type: Date
+  },
+  forgetCode: {
+    type: String
+  },
+  forgetCodeExpire: {
+    type: Date
+  },
 }, {
   timestamps: true
 });

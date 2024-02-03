@@ -10,6 +10,13 @@ function addDays(date, days) {
   return result.getTime();
 }
 
+function addHours(date, hours) {
+  hours = parseInt(hours);
+  var result = new Date(date);
+  result.setHours(result.getHours() + hours);
+  return result.getTime();
+}
+
 const register = async (req, res) => {
   const { email, password } = req.body; // JS object destructure
 
@@ -150,13 +157,13 @@ const verifyEmail = async (req, res) => {
       return res.redirect(`${process.env.APP_URL}/500`);
     }
 
-    if (user.emailVerified) {
+    if (user.isVerified) {
       return res.redirect(`${process.env.APP_URL}`);
     }
 
-    if (!user.emailVerified) {
+    if (!user.isVerified) {
       user.code = null
-      user.emailVerified = true
+      user.isVerified = true
       user = await user.save()
     }
 
@@ -181,7 +188,7 @@ const resendEmail = async (req, res) => {
       return res.status(404).json({ message: 'User not found', result: false })
     }
 
-    if (user.emailVerified) {
+    if (user.isVerified) {
       return res.status(404).json({ message: 'User already verified', result: false })
     }
 
@@ -259,6 +266,7 @@ const checkToken = async (req, res) => {
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
+        isVerified: user.isVerified,
         isSubscribed: user.isSubscribed,
         isBlocked: user.isBlocked,
       };
@@ -295,6 +303,61 @@ const updateAuthPassword = async (req, res, next) => {
   }
 };
 
+const forgetPassword = async (req, res) => {
+  const { email } = req.body;
+  try {
+    let user = await userModel.findOne({ email });
+    if (!user) {
+      return res.status(404).json({ message: 'User not found', result: false });
+    }
+
+    let forgetCode = uuidv4();
+    let forgetCodeExpire = addHours(new Date(), 1);
+    console.log(forgetCode, forgetCodeExpire);
+    let updateUser = { forgetCode, forgetCodeExpire }
+    user = await userModel.findByIdAndUpdate(user._id, { $set: updateUser });
+
+    let resetLink = `${CONSTANTS.APP_URL}/forget?code=${forgetCode}`;
+    console.log(resetLink);
+    // let template = forgetPasswordTemplate('Reset Password', user.name, resetLink);
+    // await sendMail(user.email, "Reset Password", template);
+
+    return res.status(200).json({ message: 'Reset Password link sent', result: true })
+  } catch (err) {
+    console.error(err)
+    return res.status(500).json({ message: 'Something went wrong', result: false })
+  }
+}
+
+const resetPassword = async (req, res) => {
+  const { code, newPassword, confirmNewPassword } = req.body;
+  try {
+    let user = await userModel.findOne({ forgetCode: code });
+    if (!user) {
+      return res.status(404).json({ message: 'Code expired', result: false });
+    }
+
+    let forgetCodeExpire = new Date(user.forgetCodeExpire);
+    if (forgetCodeExpire < new Date()) {
+      return res.status(422).json({ message: 'Code expired', result: false });
+    }
+
+    if (newPassword !== confirmNewPassword) {
+      return res.status(422).json({ message: 'New Passwords do not match', result: false });
+    }
+
+    user.password = newPassword;
+    user.forgetCode = null;
+    user.forgetCodeExpire = null;
+    user = await user.save();
+
+    return res.status(200).json({ result: true, message: "Password updated" });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: 'Server Error!', result: false });
+  }
+}
+
 module.exports = {
   login,
   register,
@@ -302,5 +365,7 @@ module.exports = {
   updateAuthPassword,
   checkRefreshToken,
   verifyEmail,
-  resendEmail
+  resendEmail,
+  forgetPassword,
+  resetPassword
 };

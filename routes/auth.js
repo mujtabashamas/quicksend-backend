@@ -13,7 +13,9 @@ const {
   checkToken,
   updateAuthPassword,
   verifyEmail,
-  resendEmail
+  resendEmail,
+  forgetPassword,
+  resetPassword
 } = require('../controllers/auth.controller');
 
 router.post('/register', [
@@ -37,5 +39,8 @@ router.post('/refresh-token', checkRefreshToken);
 
 router.get('/verify', verifyEmail);
 router.post('/resend-verification', authorization, resendEmail);
+
+router.post('/forget-password', forgetPassword);
+router.post('/reset-password', resetPassword);
 
 module.exports = router;
