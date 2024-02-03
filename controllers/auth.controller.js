@@ -308,7 +308,7 @@ const forgetPassword = async (req, res) => {
   try {
     let user = await userModel.findOne({ email });
     if (!user) {
-      return res.status(404).json({ message: 'User not found', result: false });
+      return res.status(404).json({ message: 'User not found, Please check the provided email address.', result: false });
     }
 
     let forgetCode = uuidv4();
@@ -324,22 +324,23 @@ const forgetPassword = async (req, res) => {
 
     return res.status(200).json({ message: 'Reset Password link sent', result: true })
   } catch (err) {
-    console.error(err)
+    console.log(err)
     return res.status(500).json({ message: 'Something went wrong', result: false })
   }
 }
 
 const resetPassword = async (req, res) => {
-  const { code, newPassword, confirmNewPassword } = req.body;
+  console.log(req.body);
+  const { resetCode, newPassword, confirmNewPassword } = req.body;
   try {
-    let user = await userModel.findOne({ forgetCode: code });
+    let user = await userModel.findOne({ forgetCode: resetCode });
     if (!user) {
-      return res.status(404).json({ message: 'Code expired', result: false });
+      return res.status(404).json({ message: 'Reset Code expired', result: false });
     }
 
     let forgetCodeExpire = new Date(user.forgetCodeExpire);
     if (forgetCodeExpire < new Date()) {
-      return res.status(422).json({ message: 'Code expired', result: false });
+      return res.status(422).json({ message: 'Reset Code expired', result: false });
     }
 
     if (newPassword !== confirmNewPassword) {
@@ -351,7 +352,7 @@ const resetPassword = async (req, res) => {
     user.forgetCodeExpire = null;
     user = await user.save();
 
-    return res.status(200).json({ result: true, message: "Password updated" });
+    return res.status(200).json({ message: "Password updated successfully", result: true });
   } catch (error) {
     console.log(error);
     return res.status(500).json({ message: 'Server Error!', result: false });
