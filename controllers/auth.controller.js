@@ -318,6 +318,20 @@ const forgetPassword = async (req, res) => {
       return res.status(404).json({ message: 'User not found, Please check the provided email address.', result: false });
     }
 
+    const currentTime = new Date();
+    const lastUpdatedAt = user.updatedAt || user.createdAt;
+
+    // Calculate the time elapsed since the last update in seconds
+    const timeElapsedInSeconds = Math.floor((currentTime - lastUpdatedAt) / 1000);
+
+    if (timeElapsedInSeconds < 60) {
+      const secondsRemaining = 60 - timeElapsedInSeconds;
+      return res.status(404).json({
+        message: `Please wait for ${secondsRemaining} seconds before trying again.`,
+        result: false
+      });
+    }
+
     let forgetCode = uuidv4();
     let forgetCodeExpire = addHours(new Date(), 1);
     console.log(forgetCode, forgetCodeExpire);
