@@ -2,6 +2,11 @@ const CONSTANTS = require("../constants");
 const jwt = require('jsonwebtoken');
 const userModel = require('../models/user.model');
 const { v4: uuidv4 } = require('uuid');
+const {
+  sendMail,
+  accountCreationTemplate,
+  accountResetPasswordTemplate
+} = require("../services/email.service")
 
 function addDays(date, days) {
   days = parseInt(days[0]);
@@ -54,8 +59,10 @@ const register = async (req, res) => {
       let tokenExpiry = addDays(new Date(), CONSTANTS.TOKEN_EXPIRY);
       let refreshTokenExpiry = addDays(new Date(), CONSTANTS.REFRESH_TOKEN_EXPIRY);
 
-      let verifyLink = `${CONSTANTS.APP_URL}/api/auth/verify?code=${code}`;
+      let verifyLink = `${CONSTANTS.APP_BACKEND_URL}/api/auth/verify?code=${code}`;
       console.log(verifyLink);
+      let template = accountCreationTemplate("Account Created", email, verifyLink)
+      await sendMail(user.email, "Verify Email", template);
 
       let result = {
         id: user._id,
@@ -154,7 +161,7 @@ const verifyEmail = async (req, res) => {
     }
 
     if (user.code !== code) {
-      return res.redirect(`${process.env.APP_URL}/500`);
+      return res.redirect(`${process.env.APP_URL}`);
     }
 
     if (user.isVerified) {
@@ -198,8 +205,8 @@ const resendEmail = async (req, res) => {
 
     let verifyLink = `${CONSTANTS.APP_URL}/api/auth/verify?code=${code}`
     console.log(verifyLink);
-    // let template = accountCreationTemplate('Verify Email', user.name, verifyLink);
-    // await sendMail(user.email, "Verify Email", template);
+    let template = accountCreationTemplate('Verify Email', user.email, verifyLink);
+    await sendMail(user.email, "Verify Email", template);
 
     return res.status(200).json({ message: 'Email verificaiton sent', result: true })
   } catch (err) {
@@ -319,8 +326,8 @@ const forgetPassword = async (req, res) => {
 
     let resetLink = `${CONSTANTS.APP_URL}/forget?code=${forgetCode}`;
     console.log(resetLink);
-    // let template = forgetPasswordTemplate('Reset Password', user.name, resetLink);
-    // await sendMail(user.email, "Reset Password", template);
+    let template = accountResetPasswordTemplate('Reset Password', resetLink);
+    await sendMail(user.email, "Reset Password", template);
 
     return res.status(200).json({ message: 'Reset Password link sent', result: true })
   } catch (err) {
