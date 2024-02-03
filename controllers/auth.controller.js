@@ -326,8 +326,8 @@ const forgetPassword = async (req, res) => {
 
     let resetLink = `${CONSTANTS.APP_URL}/forget?code=${forgetCode}`;
     console.log(resetLink);
-    let template = accountResetPasswordTemplate('Reset Password', resetLink);
-    await sendMail(user.email, "Reset Password", template);
+    // let template = forgetPasswordTemplate('Reset Password', user.name, resetLink);
+    // await sendMail(user.email, "Reset Password", template);
 
     return res.status(200).json({ message: 'Reset Password link sent', result: true })
   } catch (err) {
