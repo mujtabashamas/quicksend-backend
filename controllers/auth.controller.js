@@ -174,7 +174,7 @@ const verifyEmail = async (req, res) => {
       user = await user.save()
     }
 
-    return res.redirect(`${CONSTANTS.APP_URL}/verified`);
+    return res.redirect(`${CONSTANTS.APP_URL}`);
   } catch (err) {
     console.error(err)
 
