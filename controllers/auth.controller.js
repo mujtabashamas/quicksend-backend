@@ -340,8 +340,8 @@ const forgetPassword = async (req, res) => {
 
     let resetLink = `${CONSTANTS.APP_URL}/forget?code=${forgetCode}`;
     console.log(resetLink);
-    // let template = forgetPasswordTemplate('Reset Password', user.name, resetLink);
-    // await sendMail(user.email, "Reset Password", template);
+    let template = accountResetPasswordTemplate('Reset Password', resetLink);
+    await sendMail(user.email, "Reset Password", template);
 
     return res.status(200).json({ message: 'Reset Password link sent', result: true })
   } catch (err) {
@@ -351,7 +351,6 @@ const forgetPassword = async (req, res) => {
 }
 
 const resetPassword = async (req, res) => {
-  console.log(req.body);
   const { resetCode, newPassword, confirmNewPassword } = req.body;
   try {
     let user = await userModel.findOne({ forgetCode: resetCode });
@@ -359,10 +358,10 @@ const resetPassword = async (req, res) => {
       return res.status(404).json({ message: 'Reset Code expired', result: false });
     }
 
-    let forgetCodeExpire = new Date(user.forgetCodeExpire);
-    if (forgetCodeExpire < new Date()) {
-      return res.status(422).json({ message: 'Reset Code expired', result: false });
-    }
+    // let forgetCodeExpire = new Date(user.forgetCodeExpire);
+    // if (forgetCodeExpire < new Date()) {
+    //   return res.status(422).json({ message: 'Reset Code expired', result: false });
+    // }
 
     if (newPassword !== confirmNewPassword) {
       return res.status(422).json({ message: 'New Passwords do not match', result: false });
