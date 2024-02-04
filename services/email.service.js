@@ -187,7 +187,7 @@ function accountCreationTemplate(subject, username, link) {
 			padding-top: 15px; 
 			color: #FFFFFF;
 			font-family: sans-serif;" class="paragraph">
-            <span style="font-weight: bold">Account Created:</span> ${username}<br>
+            <span style="font-weight: bold;text-decoration: none;">Account Created:</span> ${username}<br>
               Welcome to ${APP_NAME}!<br>
               Your account has been successfully created
 						</td>
