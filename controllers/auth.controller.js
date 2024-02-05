@@ -290,28 +290,6 @@ const checkToken = async (req, res) => {
   }
 }
 
-const updateAuthPassword = async (req, res, next) => {
-  const { newPassword, confirmNewPassword } = req.body;
-  try {
-    if (req.user) {
-
-      if (newPassword !== confirmNewPassword) {
-        return res.status(422).json({ message: 'New Passwords do not match', result: false });
-      }
-
-      user.password = newPassword;
-      user = await user.save();
-
-      return res.status(200).json({ result: true, message: "Password updated" });
-    } else {
-      return res.status(401).json({ message: 'Unauthorized User' });
-    }
-  } catch (error) {
-    console.log(error);
-    return res.status(500).json({ message: 'Server Error!', result: false });
-  }
-};
-
 const forgetPassword = async (req, res) => {
   const { email } = req.body;
   try {
@@ -381,14 +359,80 @@ const resetPassword = async (req, res) => {
   }
 }
 
+const updateUserProfile = async (req, res) => {
+  const { fullName, surName, email, gender, dateOfBirth } = req.body;
+
+  let genders = ["man", "woman", "other"];
+  if (!genders.includes(gender.toLowerCase())) {
+    return res.status(422).json({ message: "Invalid gender value", result: false });
+  }
+
+  try {
+    let user = req.user;
+    user.fullName = fullName;
+    user.surName = surName;
+    user.email = email;
+    user.gender = gender.toLowerCase();
+    user.dateOfBirth = dateOfBirth;
+    user = await user.save();
+
+    let result = {
+      role: user.role,
+      id: user._id,
+      email: user.email,
+      fullName: user.fullName,
+      surName: user.surName,
+      gender: user.gender,
+      dateOfBirth: user.dateOfBirth,
+      isVerified: user.isVerified,
+      isSubscribed: user.isSubscribed,
+      isBlocked: user.isBlocked,
+    };
+
+    return res.status(200).json({ message: 'User Profile updated', result });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: 'Server Error!', result: false });
+  }
+}
+
+const updateUserPassword = async (req, res, next) => {
+  const { oldPassword, newPassword, confirmNewPassword } = req.body;
+  try {
+    let user = req.user;
+    user.comparePassword(oldPassword, async function (err, isMatch) {
+      if (isMatch && !err) {
+        if (newPassword !== confirmNewPassword) {
+          return res.status(422).json({ message: 'New Passwords do not match', result: false });
+        }
+
+        if (oldPassword === newPassword) {
+          return res.status(422).json({ message: 'Old and new password cannot be same', result: false });
+        }
+
+        user.password = newPassword;
+        user = await user.save();
+
+        return res.status(200).json({ message: "Password updated", result: true });
+      } else {
+        return res.status(401).json({ message: 'Unauthorized User', result: false });
+      }
+    });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: 'Server Error!', result: false });
+  }
+};
+
 module.exports = {
   login,
   register,
   checkToken,
-  updateAuthPassword,
   checkRefreshToken,
   verifyEmail,
   resendEmail,
   forgetPassword,
-  resetPassword
+  resetPassword,
+  updateUserProfile,
+  updateUserPassword
 };

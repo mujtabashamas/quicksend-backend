@@ -11,11 +11,12 @@ const {
   register,
   checkRefreshToken,
   checkToken,
-  updateAuthPassword,
   verifyEmail,
   resendEmail,
   forgetPassword,
-  resetPassword
+  resetPassword,
+  updateUserProfile,
+  updateUserPassword
 } = require('../controllers/auth.controller');
 
 router.post('/register', [
@@ -34,7 +35,6 @@ router.post('/login', [
 ], login);
 
 router.get('/check', authorization, checkToken);
-router.post('/password', authorization, updateAuthPassword);
 router.post('/refresh-token', checkRefreshToken);
 
 router.get('/verify', verifyEmail);
@@ -42,5 +42,8 @@ router.post('/resend-verification', authorization, resendEmail);
 
 router.post('/forget-password', forgetPassword);
 router.post('/reset-password', resetPassword);
+
+router.put('/profile', authorization, updateUserProfile);
+router.put('/password', authorization, updateUserPassword);
 
 module.exports = router;

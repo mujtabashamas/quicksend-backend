@@ -11,6 +11,8 @@ const path = require("path");
 require('./constants/passport');
 
 const authRoute = require("./routes/auth");
+const emailStrategyRoute = require("./routes/emailStrategy");
+
 const app = express();
 
 mongoose.set('strictQuery', true);
@@ -58,5 +60,6 @@ app.use(
 );
 
 app.use('/api/auth', authRoute);
+app.use('/api/email-strategy', emailStrategyRoute);
 
 module.exports = app;
