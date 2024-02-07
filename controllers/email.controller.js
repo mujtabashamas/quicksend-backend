@@ -1,7 +1,7 @@
 const workspaceModel = require('../models/workspace.model');
 const emailModel = require('../models/email.model');
 const categoryModel = require('../models/category.model');
-const strategyModel = require('../strategy.model');
+const strategyModel = require('../models/strategy.model');
 
 const addEmailToStrategy = async (req, res) => {
   const { subject, body, attachments, sentDate, strategyId } = req.body;
