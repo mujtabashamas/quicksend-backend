@@ -7,8 +7,8 @@ var support = new Schema({
     default: ''
   },
   body: {
-    type: Boolean,
-    default: false
+    type: String,
+    default: ''
   },
   workspaceId: {
     type: Schema.Types.ObjectId,

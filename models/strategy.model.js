@@ -12,7 +12,7 @@ var strategySchema = new Schema({
   },
   status: {
     type: String,
-    default: 'active'
+    default: 'inactive'
   },
   emailIds: {
     type: [Schema.Types.ObjectId],

@@ -45,7 +45,7 @@ var userSchema = new Schema({
   },
   gender: {
     type: String,
-    enum: ['man', 'woman', 'other']
+    default: ''
   },
   dateOfBirth: {
     type: Date

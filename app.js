@@ -62,8 +62,8 @@ app.use(
 );
 
 app.use('/api/auth', authRoute);
-app.use('/api/strategy', strategyRoute);
 app.use('/api/workspace', workspaceRoute);
-app.use('/api/email', emailRoute);
+app.use('/api/strategy', strategyRoute);
+app.use('/api/strategy/emails', emailRoute);
 
 module.exports = app;

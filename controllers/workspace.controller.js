@@ -34,6 +34,8 @@ const addUsersToWorkspace = async (req, res) => {
   try {
     let user = req.user;
 
+    console.log(user)
+
     if (user.role !== "director") {
       return res.status(400).json({ message: 'Only director can add users', result: false });
     }
@@ -165,14 +167,13 @@ const addSenderEmail = async (req, res) => {
     let codeExpires = addHours(new Date(), 24);
     let senderEmail = new senderEmailModel({
       address,
-      categoryId,
       code,
       codeExpires,
       workspaceId: workspace._id
     });
     senderEmail = await senderEmail.save();
 
-    return res.status(200).json({ message: 'Sender email added', result: true });
+    return res.status(200).json({ message: 'Sender email added', result: senderEmail });
   } catch (err) {
     console.log(err);
     return res.status(500).json({ message: 'Internal server error', result: false });
@@ -223,7 +224,7 @@ const removeSenderEmail = async (req, res) => {
     }
 
     let senderEmailId = req.params.senderEmailId;
-    let senderEmail = await senderEmailModel.findById(senderEmailId);
+    let senderEmail = await senderEmailModel.findOne({ _id: senderEmailId, workspaceId: user.defaultWorkspaceId });
     if (!senderEmail) {
       return res.status(400).json({ message: 'Sender email not found', result: false });
     }
@@ -267,7 +268,7 @@ const addorEditCategory = async (req, res) => {
       senderEmailExist.categoryId = category._id;
       senderEmailExist = await senderEmailExist.save();
 
-      return res.status(200).json({ message: 'Category updated', result: true });
+      return res.status(200).json({ message: 'Category updated', result: category });
     } else {
       category = new categoryModel({
         name,
@@ -281,7 +282,7 @@ const addorEditCategory = async (req, res) => {
       senderEmailExist.categoryId = category._id;
       senderEmailExist = await senderEmailExist.save();
 
-      return res.status(200).json({ message: 'Category added', result: true });
+      return res.status(200).json({ message: 'Category added', result: category });
     }
   } catch (err) {
     console.log(err);

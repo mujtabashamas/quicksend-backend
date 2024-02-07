@@ -9,7 +9,7 @@ const {
 } = require('../controllers/email.controller');
 
 router.post('/', authorization, addEmailToStrategy);
-router.put('/', authorization, editStrategyEmail);
-router.delete('/:id', authorization, removeEmailFromStrategy);
+router.put('/:emailId', authorization, editStrategyEmail);
+router.delete('/:emailId', authorization, removeEmailFromStrategy);
 
 module.exports = router;

@@ -20,7 +20,7 @@ router.delete('/users/:userId', authorization, removeUserFromWorkspace);
 
 router.post('/sender-email', authorization, addSenderEmail);
 router.get('/sender-email', authorization, getSenderEmails);
-router.delete('/sender-email/:id', authorization, removeSenderEmail);
+router.delete('/sender-email/:senderEmailId', authorization, removeSenderEmail);
 
 router.post('/category', authorization, addorEditCategory);
 router.get('/category', authorization, getCategories);

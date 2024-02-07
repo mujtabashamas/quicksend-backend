@@ -33,15 +33,16 @@ const addEmailToStrategy = async (req, res) => {
 }
 
 const editStrategyEmail = async (req, res) => {
-  const { subject, body, attachments, sentDate, emailId } = req.body;
-
+  const { subject, body, attachments, sentDate } = req.body;
+  const emailId = req.params.emailId;
   try {
+
     let email = await emailModel.findById(emailId);
     if (!email) {
       return res.status(404).json({ message: 'Email not found', result: false });
     }
 
-    if (req.user.defaultWorkspaceId != email.workspaceId) {
+    if (req.user.defaultWorkspaceId.toString() !== email.workspaceId.toString()) {
       return res.status(403).json({ message: 'Unauthorized', result: false });
     }
 
@@ -59,7 +60,7 @@ const editStrategyEmail = async (req, res) => {
 }
 
 const removeEmailFromStrategy = async (req, res) => {
-  const emailId = req.params.id;
+  const emailId = req.params.emailId;
 
   try {
     let email = await emailModel.findById(emailId);
@@ -67,7 +68,7 @@ const removeEmailFromStrategy = async (req, res) => {
       return res.status(404).json({ message: 'Email not found', result: false });
     }
 
-    if (req.user.defaultWorkspaceId != email.workspaceId) {
+    if (req.user.defaultWorkspaceId.toString() !== email.workspaceId.toString()) {
       return res.status(403).json({ message: 'Unauthorized', result: false });
     }
 
