@@ -17,9 +17,9 @@ var emailSchema = new Schema({
   shipInDays: {
     type: Date
   },
-  emailStrategyId: {
+  strategyId: {
     type: Schema.Types.ObjectId,
-    ref: 'EmailStrategy'
+    ref: 'Strategy'
   },
   workspaceId: {
     type: Schema.Types.ObjectId,

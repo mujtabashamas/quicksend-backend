@@ -11,7 +11,7 @@ const path = require("path");
 require('./constants/passport');
 
 const authRoute = require("./routes/auth");
-const emailStrategyRoute = require("./routes/emailStrategy");
+const strategyRoute = require("./routes/strategy");
 
 const app = express();
 
@@ -60,6 +60,6 @@ app.use(
 );
 
 app.use('/api/auth', authRoute);
-app.use('/api/email-strategy', emailStrategyRoute);
+app.use('/api/strategy', strategyRoute);
 
 module.exports = app;
