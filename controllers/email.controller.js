@@ -17,7 +17,7 @@ const addEmailToStrategy = async (req, res) => {
       body,
       attachments,
       sentDate,
-      sstrategyId: strategyId,
+      strategyId: strategyId,
       workspaceId: strategy.workspaceId
     });
     email = await email.save();
@@ -30,4 +30,66 @@ const addEmailToStrategy = async (req, res) => {
     console.log(err);
     return res.status(500).json({ message: 'Internal server error', result: false });
   }
+}
+
+const editStrategyEmail = async (req, res) => {
+  const { subject, body, attachments, sentDate, emailId } = req.body;
+
+  try {
+    let email = await emailModel.findById(emailId);
+    if (!email) {
+      return res.status(404).json({ message: 'Email not found', result: false });
+    }
+
+    if (req.user.defaultWorkspaceId != email.workspaceId) {
+      return res.status(403).json({ message: 'Unauthorized', result: false });
+    }
+
+    email.subject = subject;
+    email.body = body;
+    email.attachments = attachments;
+    email.sentDate = sentDate;
+    email = await email.save();
+
+    return res.status(200).json({ message: 'Email updated successfully', result: email });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: 'Internal server error', result: false });
+  }
+}
+
+const removeEmailFromStrategy = async (req, res) => {
+  const emailId = req.params.id;
+
+  try {
+    let email = await emailModel.findById(emailId);
+    if (!email) {
+      return res.status(404).json({ message: 'Email not found', result: false });
+    }
+
+    if (req.user.defaultWorkspaceId != email.workspaceId) {
+      return res.status(403).json({ message: 'Unauthorized', result: false });
+    }
+
+    let strategy = await strategyModel.findById(email.strategyId);
+    if (!strategy) {
+      return res.status(404).json({ message: 'Strategy not found', result: false });
+    }
+
+    strategy.emailIds = strategy.emailIds.filter(id => id != emailId);
+    await strategy.save();
+
+    email = await email.remove();
+
+    return res.status(200).json({ message: 'Email removed from strategy', result: true });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: 'Internal server error', result: false });
+  }
+}
+
+module.exports = {
+  addEmailToStrategy,
+  editStrategyEmail,
+  removeEmailFromStrategy
 }
