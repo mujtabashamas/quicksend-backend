@@ -2,6 +2,7 @@ const CONSTANTS = require('../constants');
 const workspaceModel = require('../models/workspace.model');
 const userModel = require('../models/user.model');
 const senderEmailModel = require('../models/senderEmail.model');
+const categoryModel = require('../models/category.model');
 const { v4: uuidv4 } = require('uuid');
 
 function addDays(date, days) {
@@ -159,7 +160,6 @@ const addSenderEmail = async (req, res) => {
 
     const { address } = req.body;
 
-
     let code = uuidv4();
     let codeExpires = addHours(new Date(), 24);
     let senderEmail = new senderEmailModel({
@@ -187,7 +187,7 @@ const getSenderEmails = async (req, res) => {
       return res.status(400).json({ message: 'Workspace not found', result: false });
     }
 
-    let senderEmails = await senderEmailModel.find({ workspaceId: workspace._id }).populate('categoryId');
+    let senderEmails = await senderEmailModel.find({ workspaceId: workspace._id });
     console.log(senderEmails);
     senderEmails = senderEmails.map(senderEmail => {
       return {
@@ -195,6 +195,7 @@ const getSenderEmails = async (req, res) => {
         address: senderEmail.address,
         verified: senderEmail.verified,
         codeExpires: senderEmail.codeExpires,
+        category: senderEmail.category,
         createdAt: senderEmail.createdAt,
         updatedAt: senderEmail.updatedAt
       }
@@ -233,6 +234,54 @@ const removeSenderEmail = async (req, res) => {
     await senderEmailModel.deleteOne({ _id: senderEmailId });
 
     return res.status(200).json({ message: 'Sender email removed', result: true });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: 'Internal server error', result: false });
+  }
+}
+
+// category management
+const addorEditCategory = async (req, res) => {
+  try {
+    let user = req.user;
+    let workspace = await workspaceModel.findById(user.defaultWorkspaceId);
+    if (!workspace) {
+      return res.status(400).json({ message: 'Workspace not found', result: false });
+    }
+
+    const { name, senderEmail } = req.body;
+
+    let senderEmailExist = await senderEmailModel.findOne({ address: senderEmail, workspaceId: workspace._id });
+    if (!senderEmailExist) {
+      return res.status(400).json({ message: 'Sender email not found', result: false });
+    }
+
+    let category = await categoryModel.findOne({ name, workspaceId: workspace._id });
+    if (category) {
+      category.senderEmail = senderEmail;
+      category.senderEmailId = senderEmailExist._id;
+      category = await category.save();
+
+      senderEmailExist.category = name;
+      senderEmailExist.categoryId = category._id;
+      senderEmailExist = await senderEmailExist.save();
+
+      return res.status(200).json({ message: 'Category updated', result: true });
+    } else {
+      category = new categoryModel({
+        name,
+        senderEmail,
+        senderEmailId: senderEmailExist._id,
+        workspaceId: workspace._id
+      });
+      category = await category.save();
+
+      senderEmailExist.category = name;
+      senderEmailExist.categoryId = category._id;
+      senderEmailExist = await senderEmailExist.save();
+
+      return res.status(200).json({ message: 'Category added', result: true });
+    }
   } catch (err) {
     console.log(err);
     return res.status(500).json({ message: 'Internal server error', result: false });

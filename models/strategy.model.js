@@ -10,6 +10,10 @@ var strategySchema = new Schema({
     type: String,
     default: ''
   },
+  status: {
+    type: String,
+    default: 'active'
+  },
   emailIds: {
     type: [Schema.Types.ObjectId],
     ref: 'Email'

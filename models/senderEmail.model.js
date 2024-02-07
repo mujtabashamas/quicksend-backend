@@ -17,6 +17,10 @@ var senderEmailSchema = new Schema({
   codeExpires: {
     type: Date
   },
+  category: {
+    type: String,
+    default: ''
+  },
   categoryId: {
     type: Schema.Types.ObjectId,
     ref: 'Category'
