@@ -8,7 +8,7 @@ const {
   deleteEmailStrategy,
   getEmailStrategies,
   getEmailStrategy
-} = require('../controllers/emailStrategy.controller');
+} = require('../controllers/strategy.controller');
 
 router.post('/', authorization, addEmailStrategy);
 router.put('/:id', authorization, editEmailStrategy);
