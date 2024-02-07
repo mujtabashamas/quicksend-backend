@@ -95,7 +95,7 @@ const getWorkspaceUsers = async (req, res) => {
       }
     });
 
-    return res.status(200).json({ message: 'Users found', result: true, users });
+    return res.status(200).json({ message: 'Users found', result: users });
   } catch (err) {
     console.log(err);
     return res.status(500).json({ message: 'Internal server error', result: false });
@@ -288,8 +288,39 @@ const addorEditCategory = async (req, res) => {
   }
 }
 
+const getCategories = async (req, res) => {
+  try {
+    let user = req.user;
+    let workspace = await workspaceModel.findById(user.defaultWorkspaceId);
+    if (!workspace) {
+      return res.status(400).json({ message: 'Workspace not found', result: false });
+    }
+
+    let categories = await categoryModel.find({ workspaceId: workspace._id });
+    categories = categories.map(category => {
+      return {
+        _id: category._id,
+        name: category.name,
+        senderEmail: category.senderEmail,
+        createdAt: category.createdAt,
+        updatedAt: category.updatedAt
+      }
+    });
+
+    return res.status(200).json({ message: 'Categories found', result: categories });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: 'Internal server error', result: false });
+  }
+}
+
 module.exports = {
   addUsersToWorkspace,
   getWorkspaceUsers,
-  removeUserFromWorkspace
+  removeUserFromWorkspace,
+  addSenderEmail,
+  getSenderEmails,
+  removeSenderEmail,
+  addorEditCategory,
+  getCategories
 }
