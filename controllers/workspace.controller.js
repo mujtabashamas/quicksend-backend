@@ -223,7 +223,7 @@ const removeSenderEmail = async (req, res) => {
       return res.status(400).json({ message: 'Workspace not found', result: false });
     }
 
-    let senderEmailId = req.params.senderEmailId;
+    let senderEmailId = req.params.id;
     let senderEmail = await senderEmailModel.findOne({ _id: senderEmailId, workspaceId: user.defaultWorkspaceId });
     if (!senderEmail) {
       return res.status(400).json({ message: 'Sender email not found', result: false });

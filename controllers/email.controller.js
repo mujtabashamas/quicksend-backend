@@ -3,6 +3,20 @@ const emailModel = require('../models/email.model');
 const categoryModel = require('../models/category.model');
 const strategyModel = require('../models/strategy.model');
 
+const getEmail = async (req, res) => {
+  try {
+    const emailId = req.params.id;
+    const email = await emailModel.findOne({ _id: emailId, workspaceId: req.user.defaultWorkspaceId });
+    if (!email) {
+      return res.status(404).json({ message: 'Email not found', result: false });
+    }
+
+    return res.status(200).json({ message: 'Email found', result: email });
+  } catch (error) {
+    return res.status(500).json({ message: error.message, result: false });
+  }
+}
+
 const addEmailToStrategy = async (req, res) => {
   const { subject, body, attachments, sentDate, strategyId } = req.body;
 
@@ -34,7 +48,7 @@ const addEmailToStrategy = async (req, res) => {
 
 const editStrategyEmail = async (req, res) => {
   const { subject, body, attachments, sentDate } = req.body;
-  const emailId = req.params.emailId;
+  const emailId = req.params.id;
   try {
 
     let email = await emailModel.findById(emailId);
@@ -60,7 +74,7 @@ const editStrategyEmail = async (req, res) => {
 }
 
 const removeEmailFromStrategy = async (req, res) => {
-  const emailId = req.params.emailId;
+  const emailId = req.params.id;
 
   try {
     let email = await emailModel.findById(emailId);
@@ -92,5 +106,6 @@ const removeEmailFromStrategy = async (req, res) => {
 module.exports = {
   addEmailToStrategy,
   editStrategyEmail,
-  removeEmailFromStrategy
+  removeEmailFromStrategy,
+  getEmail
 }

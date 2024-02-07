@@ -5,11 +5,13 @@ const authorization = require('../middlewares/authorization');
 const {
   addEmailToStrategy,
   editStrategyEmail,
-  removeEmailFromStrategy
+  removeEmailFromStrategy,
+  getEmail
 } = require('../controllers/email.controller');
 
 router.post('/', authorization, addEmailToStrategy);
-router.put('/:emailId', authorization, editStrategyEmail);
-router.delete('/:emailId', authorization, removeEmailFromStrategy);
+router.get('/:id', authorization, getEmail);
+router.put('/:id', authorization, editStrategyEmail);
+router.delete('/:id', authorization, removeEmailFromStrategy);
 
 module.exports = router;
