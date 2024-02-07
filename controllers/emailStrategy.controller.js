@@ -4,15 +4,23 @@ const { v4: uuidv4 } = require('uuid');
 
 const userModel = require('../models/user.model');
 const emailStrategyModel = require('../models/emailStrategy.model');
+const emailCategoryModel = require('../models/emailCategory.model');
 
 const addEmailStrategy = async (req, res) => {
   try {
-    let { subject, description, logo, shipInDays, categories } = req.body;
+    let { name, category } = req.body;
     const userId = req.user._id;
+    const workspaceId = req.user.defaultWorkspaceId;
 
-    logo = "https://img.freepik.com/free-photo/space-background-realistic-starry-night-cosmos-shining-stars-milky-way-stardust-color-galaxy_1258-154643.jpg"
+    let emailCategory = await emailCategoryModel.findOne({ name: category, workspaceId });
+    if (!emailCategory) {
+      emailCategory = new emailCategoryModel({ name: category, workspaceId });
+      emailCategory = await emailCategory.save();
+    }
 
-    let emailStrategy = new emailStrategyModel({ subject, description, logo, shipInDays, categories, userId });
+    let emailStrategy = new emailStrategyModel({
+      name, category, userId, workspaceId, categoryId: emailCategory._id
+    });
     emailStrategy = await emailStrategy.save();
 
     return res.status(200).json({ message: 'Email Strategy added successfully', result: emailStrategy });

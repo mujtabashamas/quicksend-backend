@@ -1,6 +1,7 @@
 const CONSTANTS = require("../constants");
 const jwt = require('jsonwebtoken');
 const userModel = require('../models/user.model');
+const workspaceModel = require('../models/workspace.model');
 const { v4: uuidv4 } = require('uuid');
 const {
   sendMail,
@@ -20,6 +21,23 @@ function addHours(date, hours) {
   var result = new Date(date);
   result.setHours(result.getHours() + hours);
   return result.getTime();
+}
+
+function getUserObject(user) {
+  return {
+    id: user._id,
+    role: user.role,
+    email: user.email,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    gender: user.gender,
+    dateOfBirth: user.dateOfBirth,
+    isVerified: user.isVerified,
+    isBlocked: user.isBlocked,
+    defaultWorkspaceId: user.defaultWorkspaceId,
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt
+  }
 }
 
 const register = async (req, res) => {
@@ -42,8 +60,19 @@ const register = async (req, res) => {
         email: email,
         code,
         password,
-        role: "user"
+        role: "director"
       });
+      user = await user.save();
+
+      let workspace = new workspaceModel({
+        name: "default",
+        directorId: user._id,
+        userIds: [user._id],
+      });
+      workspace = await workspace.save();
+
+      user.defaultWorkspaceId = workspace._id;
+      user.workspaceIds.push(workspace._id);
       user = await user.save();
 
       const payload = {
@@ -64,15 +93,9 @@ const register = async (req, res) => {
       let template = accountCreationTemplate("Account Created", email, verifyLink)
       await sendMail(user.email, "Verify Email", template);
 
+      let userResult = getUserObject(user);
       let result = {
-        id: user._id,
-        role: user.role,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        isVerified: user.isVerified,
-        isSubscribed: user.isSubscribed,
-        isBlocked: user.isBlocked,
+        ...userResult,
         accessToken,
         refreshToken,
         tokenExpiry,
@@ -121,15 +144,9 @@ const login = async (req, res) => {
         let tokenExpiry = addDays(new Date(), CONSTANTS.TOKEN_EXPIRY);
         let refreshTokenExpiry = addDays(new Date(), CONSTANTS.REFRESH_TOKEN_EXPIRY);
 
+        let userResult = getUserObject(user);
         let result = {
-          id: user._id,
-          role: user.role,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          isVerified: user.isVerified,
-          isSubscribed: user.isSubscribed,
-          isBlocked: user.isBlocked,
+          ...userResult,
           accessToken,
           refreshToken,
           tokenExpiry,
@@ -141,7 +158,7 @@ const login = async (req, res) => {
           result
         });
       } else {
-        return res.status(401).send({
+        return res.status(401).json({
           result: false,
           message: 'Wrong password.'
         });
@@ -267,18 +284,7 @@ const checkRefreshToken = async (req, res) => {
 const checkToken = async (req, res) => {
   try {
     if (req.user) {
-      const user = req.user;
-
-      let result = {
-        role: user.role,
-        id: user._id,
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        isVerified: user.isVerified,
-        isSubscribed: user.isSubscribed,
-        isBlocked: user.isBlocked,
-      };
+      let result = getUserObject(req.user);
 
       return res.status(200).json({ message: 'User', result });
     } else {
@@ -360,7 +366,7 @@ const resetPassword = async (req, res) => {
 }
 
 const updateUserProfile = async (req, res) => {
-  const { fullName, surName, email, gender, dateOfBirth } = req.body;
+  const { firstName, lastName, email, gender, dateOfBirth } = req.body;
 
   let genders = ["man", "woman", "other"];
   if (!genders.includes(gender.toLowerCase())) {
@@ -369,25 +375,14 @@ const updateUserProfile = async (req, res) => {
 
   try {
     let user = req.user;
-    user.fullName = fullName;
-    user.surName = surName;
+    user.firstName = firstName;
+    user.lastName = lastName;
     user.email = email;
     user.gender = gender.toLowerCase();
     user.dateOfBirth = dateOfBirth;
     user = await user.save();
 
-    let result = {
-      role: user.role,
-      id: user._id,
-      email: user.email,
-      fullName: user.fullName,
-      surName: user.surName,
-      gender: user.gender,
-      dateOfBirth: user.dateOfBirth,
-      isVerified: user.isVerified,
-      isSubscribed: user.isSubscribed,
-      isBlocked: user.isBlocked,
-    };
+    let result = getUserObject(user);
 
     return res.status(200).json({ message: 'User Profile updated', result });
   } catch (err) {

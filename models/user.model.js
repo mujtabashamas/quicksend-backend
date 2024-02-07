@@ -3,11 +3,11 @@ var Schema = mongoose.Schema;
 var bcrypt = require('bcrypt-nodejs');
 
 var userSchema = new Schema({
-  fullName: {
+  firstName: {
     type: String,
     default: ''
   },
-  surName: {
+  lastName: {
     type: String,
     default: ''
   },
@@ -23,21 +23,13 @@ var userSchema = new Schema({
     type: Boolean,
     default: false
   },
-  isPaymentAdded: {
-    type: Boolean,
-    default: false
-  },
-  isSubscribed: {
-    type: Boolean,
-    default: false
-  },
   isBlocked: {
     type: Boolean,
     default: false
   },
   role: {
     type: String,
-    default: 'user'
+    default: 'merchant'
   },
   code: {
     type: String
@@ -57,6 +49,14 @@ var userSchema = new Schema({
   },
   dateOfBirth: {
     type: Date
+  },
+  defaultWorkspaceId: {
+    type: Schema.Types.ObjectId,
+    ref: 'Workspace'
+  },
+  workspaceIds: {
+    type: [Schema.Types.ObjectId],
+    ref: 'Workspace'
   },
 }, {
   timestamps: true

@@ -2,29 +2,25 @@ var mongoose = require('mongoose');
 var Schema = mongoose.Schema;
 
 var emailStrategySchema = new Schema({
-  subject: {
+  name: {
     type: String,
     default: ''
   },
-  description: {
+  category: {
     type: String,
     default: ''
   },
-  logo: {
-    type: String,
-    default: ''
-  },
-  shipInDays: {
-    type: Number,
-    default: 0
-  },
-  categories: {
-    type: [String],
-    default: []
+  categoryId: {
+    type: Schema.Types.ObjectId,
+    ref: 'EmailCategory'
   },
   userId: {
     type: Schema.Types.ObjectId,
     ref: 'User'
+  },
+  workspaceId: {
+    type: Schema.Types.ObjectId,
+    ref: 'Workspace'
   }
 }, {
   timestamps: true
