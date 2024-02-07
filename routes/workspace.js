@@ -10,18 +10,21 @@ const {
   getSenderEmails,
   removeSenderEmail,
   addorEditCategory,
-  getCategories
+  getCategories,
+  addSupport
 } = require('../controllers/workspace.controller');
 
-router.post('/workspace/users', authorization, addUsersToWorkspace);
-router.get('/workspace/users', authorization, getWorkspaceUsers);
-router.delete('/workspace/users/:userId', authorization, removeUserFromWorkspace);
+router.post('/users', authorization, addUsersToWorkspace);
+router.get('/users', authorization, getWorkspaceUsers);
+router.delete('/users/:userId', authorization, removeUserFromWorkspace);
 
-router.post('/workspace/sender-email', authorization, addSenderEmail);
-router.get('/workspace/sender-email', authorization, getSenderEmails);
-router.delete('/workspace/sender-email/:id', authorization, removeSenderEmail);
+router.post('/sender-email', authorization, addSenderEmail);
+router.get('/sender-email', authorization, getSenderEmails);
+router.delete('/sender-email/:id', authorization, removeSenderEmail);
 
-router.post('/workspace/category', authorization, addorEditCategory);
-router.get('/workspace/category', authorization, getCategories);
+router.post('/category', authorization, addorEditCategory);
+router.get('/category', authorization, getCategories);
+
+router.post('/support', addSupport);
 
 module.exports = router;

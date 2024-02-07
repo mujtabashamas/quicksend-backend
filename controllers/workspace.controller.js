@@ -3,6 +3,7 @@ const workspaceModel = require('../models/workspace.model');
 const userModel = require('../models/user.model');
 const senderEmailModel = require('../models/senderEmail.model');
 const categoryModel = require('../models/category.model');
+const supportModel = require('../models/support.model');
 const { v4: uuidv4 } = require('uuid');
 
 function addDays(date, days) {
@@ -314,6 +315,34 @@ const getCategories = async (req, res) => {
   }
 }
 
+// support management
+const addSupport = async (req, res) => {
+  try {
+    let user = req.user ? user : null;
+    let workspace = null;
+    if (user) {
+      workspace = await workspaceModel.findById(user.defaultWorkspaceId);
+      if (!workspace) {
+        return res.status(400).json({ message: 'Workspace not found', result: false });
+      }
+    }
+
+    const { subject, body } = req.body;
+
+    let support = new supportModel({
+      subject,
+      body,
+      workspaceId: workspace ? workspace._id : null
+    });
+    support = await support.save();
+
+    return res.status(200).json({ message: 'Support added', result: true });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: 'Internal server error', result: false });
+  }
+}
+
 module.exports = {
   addUsersToWorkspace,
   getWorkspaceUsers,
@@ -322,5 +351,6 @@ module.exports = {
   getSenderEmails,
   removeSenderEmail,
   addorEditCategory,
-  getCategories
+  getCategories,
+  addSupport
 }

@@ -9,7 +9,11 @@ var support = new Schema({
   body: {
     type: Boolean,
     default: false
-  }
+  },
+  workspaceId: {
+    type: Schema.Types.ObjectId,
+    ref: 'Workspace'
+  },
 }, {
   timestamps: true
 });
