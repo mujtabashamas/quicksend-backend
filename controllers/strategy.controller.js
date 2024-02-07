@@ -81,7 +81,7 @@ const getEmailStrategy = async (req, res) => {
   try {
     const workspaceId = req.user.defaultWorkspaceId;
     const strategyId = req.params.id;
-    let strategy = await strategyModel.findOne({ _id: strategyId, workspaceId: workspaceId }).populate('emailId');
+    let strategy = await strategyModel.findOne({ _id: strategyId, workspaceId: workspaceId }).populate('emailIds');
     if (!strategy) {
       return res.status(404).json({ message: 'Strategy not found', result: false });
     }
