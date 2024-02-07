@@ -29,6 +29,6 @@ var senderEmailSchema = new Schema({
   timestamps: true
 });
 
-const senderEmail = mongoose.model('senderEmail', senderEmailSchema);
+const SenderEmail = mongoose.model('SenderEmail', senderEmailSchema);
 
-module.exports = senderEmail;
+module.exports = SenderEmail;

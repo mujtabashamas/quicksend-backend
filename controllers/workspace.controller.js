@@ -1,6 +1,22 @@
 const CONSTANTS = require('../constants');
 const workspaceModel = require('../models/workspace.model');
 const userModel = require('../models/user.model');
+const senderEmailModel = require('../models/senderEmail.model');
+const { v4: uuidv4 } = require('uuid');
+
+function addDays(date, days) {
+  days = parseInt(days[0]);
+  var result = new Date(date);
+  result.setDate(result.getDate() + days);
+  return result.getTime();
+}
+
+function addHours(date, hours) {
+  hours = parseInt(hours);
+  var result = new Date(date);
+  result.setHours(result.getHours() + hours);
+  return result.getTime();
+}
 
 function generatePassword(length) {
   let password = '';
@@ -125,6 +141,98 @@ const removeUserFromWorkspace = async (req, res) => {
     }
 
     return res.status(200).json({ message: 'User removed', result: true });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: 'Internal server error', result: false });
+  }
+}
+
+// email management
+const addSenderEmail = async (req, res) => {
+  try {
+    let user = req.user;
+
+    let workspace = await workspaceModel.findById(user.defaultWorkspaceId);
+    if (!workspace) {
+      return res.status(400).json({ message: 'Workspace not found', result: false });
+    }
+
+    const { address } = req.body;
+
+
+    let code = uuidv4();
+    let codeExpires = addHours(new Date(), 24);
+    let senderEmail = new senderEmailModel({
+      address,
+      categoryId,
+      code,
+      codeExpires,
+      workspaceId: workspace._id
+    });
+    senderEmail = await senderEmail.save();
+
+    return res.status(200).json({ message: 'Sender email added', result: true });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: 'Internal server error', result: false });
+  }
+}
+
+const getSenderEmails = async (req, res) => {
+  try {
+    let user = req.user;
+
+    let workspace = await workspaceModel.findById(user.defaultWorkspaceId);
+    if (!workspace) {
+      return res.status(400).json({ message: 'Workspace not found', result: false });
+    }
+
+    let senderEmails = await senderEmailModel.find({ workspaceId: workspace._id }).populate('categoryId');
+    console.log(senderEmails);
+    senderEmails = senderEmails.map(senderEmail => {
+      return {
+        _id: senderEmail._id,
+        address: senderEmail.address,
+        verified: senderEmail.verified,
+        codeExpires: senderEmail.codeExpires,
+        createdAt: senderEmail.createdAt,
+        updatedAt: senderEmail.updatedAt
+      }
+    });
+
+    return res.status(200).json({ message: 'Sender emails found', result: senderEmails });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: 'Internal server error', result: false });
+  }
+}
+
+const removeSenderEmail = async (req, res) => {
+  try {
+    let user = req.user;
+
+    if (user.role !== "director") {
+      return res.status(400).json({ message: 'Only director can remove sender email', result: false });
+    }
+
+    let workspace = await workspaceModel.findById(user.defaultWorkspaceId);
+    if (!workspace) {
+      return res.status(400).json({ message: 'Workspace not found', result: false });
+    }
+
+    let senderEmailId = req.params.senderEmailId;
+    let senderEmail = await senderEmailModel.findById(senderEmailId);
+    if (!senderEmail) {
+      return res.status(400).json({ message: 'Sender email not found', result: false });
+    }
+
+    if (senderEmail.workspaceId.toString() !== workspace._id.toString()) {
+      return res.status(400).json({ message: 'Sender email not in workspace', result: false });
+    }
+
+    await senderEmailModel.deleteOne({ _id: senderEmailId });
+
+    return res.status(200).json({ message: 'Sender email removed', result: true });
   } catch (err) {
     console.log(err);
     return res.status(500).json({ message: 'Internal server error', result: false });
