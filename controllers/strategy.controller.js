@@ -6,6 +6,7 @@ const userModel = require('../models/user.model');
 const strategyModel = require('../models/strategy.model');
 const categoryModel = require('../models/category.model');
 const workspaceModel = require('../models/workspace.model');
+const strategyTaskModel = require('../models/strategyTask.model');
 
 const addorEditEmailStrategy = async (req, res) => {
   try {
@@ -89,6 +90,34 @@ const getEmailStrategy = async (req, res) => {
     return res.status(200).json({ message: 'Strategy fetched successfully', result: strategy });
   } catch (error) {
     return res.status(500).json({ message: error.message, result: false });
+  }
+}
+
+const startEmailStrategy = async (req, res) => {
+  try {
+    const strategyId = req.params.id;
+    const workspaceId = req.user.defaultWorkspaceId;
+
+    let strategy = await strategyModel.findOne({ _id: strategyId, workspaceId });
+    if (!strategy) {
+      return res.status(404).json({ message: 'Strategy not found', result: false });
+    }
+
+    const { clients } = req.body;
+
+    // start strategy
+    let strategyTask = new strategyTaskModel({
+      status: 'pending',
+      clients,
+      strategyId,
+      workspaceId
+    });
+    strategyTask = await strategyTask.save();
+
+    return res.status(200).json({ message: 'Strategy queued successfully', result: true });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: "Server Error", result: false });
   }
 }
 

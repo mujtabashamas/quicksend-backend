@@ -19,6 +19,8 @@ const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET;
 const TOKEN_EXPIRY = process.env.TOKEN_EXPIRY;
 const REFRESH_TOKEN_EXPIRY = process.env.REFRESH_TOKEN_EXPIRY;
 
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
+
 module.exports = {
   TOKEN_SECRET,
   REFRESH_TOKEN_SECRET,
@@ -34,5 +36,6 @@ module.exports = {
   APP_NAME,
   APP_URL,
   APP_LOGO,
-  APP_BACKEND_URL
+  APP_BACKEND_URL,
+  RESEND_API_KEY
 }

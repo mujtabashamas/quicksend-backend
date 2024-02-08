@@ -14,6 +14,14 @@ var strategySchema = new Schema({
     type: String,
     default: 'inactive'
   },
+  taskStatus: {
+    type: String,
+    default: 'pending'
+  },
+  clients: {
+    type: [Object],
+    default: []
+  },
   emailIds: {
     type: [Schema.Types.ObjectId],
     ref: 'Email'

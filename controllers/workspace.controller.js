@@ -118,7 +118,7 @@ const removeUserFromWorkspace = async (req, res) => {
       return res.status(400).json({ message: 'Workspace not found', result: false });
     }
 
-    let userId = req.params.userId;
+    let userId = req.params.id;
     let userToRemove = await userModel.findById(userId);
     if (!userToRemove) {
       return res.status(400).json({ message: 'User not found', result: false });
