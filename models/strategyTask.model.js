@@ -10,6 +10,14 @@ var strategyTaskSchema = new Schema({
     type: Array,
     default: []
   },
+  senderEmailId: {
+    type: Schema.Types.ObjectId,
+    ref: 'SenderEmail'
+  },
+  categoryId: {
+    type: Schema.Types.ObjectId,
+    ref: 'Category'
+  },
   strategyId: {
     type: Schema.Types.ObjectId,
     ref: 'Strategy'

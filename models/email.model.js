@@ -15,7 +15,7 @@ var emailSchema = new Schema({
     default: []
   },
   shipInDays: {
-    type: Date
+    type: Number
   },
   strategyId: {
     type: Schema.Types.ObjectId,

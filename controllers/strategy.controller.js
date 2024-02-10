@@ -114,7 +114,7 @@ const startEmailStrategy = async (req, res) => {
     });
     strategyTask = await strategyTask.save();
 
-    return res.status(200).json({ message: 'Strategy queued successfully', result: true });
+    return res.status(200).json({ message: 'Strategy tasks queued successfully', result: true });
   } catch (err) {
     console.log(err);
     return res.status(500).json({ message: "Server Error", result: false });

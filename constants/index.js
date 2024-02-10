@@ -21,6 +21,15 @@ const REFRESH_TOKEN_EXPIRY = process.env.REFRESH_TOKEN_EXPIRY;
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 
+const S3_CONFIG = {
+  accessKeyId: process.env.BACKBLAZE_ACCESS_KEY_ID,
+  secretAccessKey: process.env.BACKBLAZE_SECRET_ACCESS_KEY,
+  region: process.env.BACKBLAZE_REGION,
+  endpoint: process.env.BACKBLAZE_ENDPOINT,
+  bucketName: process.env.BACKBLAZE_BUCKET_NAME,
+  bucketUrl: process.env.BACKBLAZE_BUCKET_URL,
+};
+
 module.exports = {
   TOKEN_SECRET,
   REFRESH_TOKEN_SECRET,
@@ -37,5 +46,6 @@ module.exports = {
   APP_URL,
   APP_LOGO,
   APP_BACKEND_URL,
-  RESEND_API_KEY
+  RESEND_API_KEY,
+  S3_CONFIG
 }

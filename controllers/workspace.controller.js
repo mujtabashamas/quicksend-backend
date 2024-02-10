@@ -319,19 +319,16 @@ const getCategories = async (req, res) => {
 // support management
 const addSupport = async (req, res) => {
   try {
-    let user = req.user ? user : null;
+    let user = req.user;
     let workspace = null;
     if (user) {
       workspace = await workspaceModel.findById(user.defaultWorkspaceId);
-      if (!workspace) {
-        return res.status(400).json({ message: 'Workspace not found', result: false });
-      }
     }
 
-    const { subject, body } = req.body;
+    const { email, body } = req.body;
 
     let support = new supportModel({
-      subject,
+      email,
       body,
       workspaceId: workspace ? workspace._id : null
     });
