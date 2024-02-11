@@ -2,6 +2,7 @@ const CONSTANTS = require('../constants');
 const workspaceModel = require('../models/workspace.model');
 const userModel = require('../models/user.model');
 const senderEmailModel = require('../models/senderEmail.model');
+const domainModel = require('../models/domain.model');
 const categoryModel = require('../models/category.model');
 const supportModel = require('../models/support.model');
 const { v4: uuidv4 } = require('uuid');
@@ -162,6 +163,13 @@ const addSenderEmail = async (req, res) => {
     }
 
     const { address } = req.body;
+
+    let domain = address.split("@")[1];
+
+    let domainCheck = await domainModel.findOne({ domain });
+    if (!domainCheck) {
+
+    }
 
     let code = uuidv4();
     let codeExpires = addHours(new Date(), 24);

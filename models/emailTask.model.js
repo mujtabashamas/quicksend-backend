@@ -6,6 +6,18 @@ var emailTaskSchema = new Schema({
     type: String,
     default: 'active'
   },
+  emailStatus: {
+    type: String,
+    default: 'pending'
+  },
+  type: {
+    type: String,
+    default: 'single'
+  },
+  clients: {
+    type: Array,
+    default: []
+  },
   clientName: {
     type: String,
     default: ''
@@ -31,6 +43,13 @@ var emailTaskSchema = new Schema({
   },
   toShipDate: {
     type: Date
+  },
+  resendResult: {
+    type: Object
+  },
+  strategyTaskId: {
+    type: Schema.Types.ObjectId,
+    ref: 'StrategyTask'
   },
   emailId: {
     type: Schema.Types.ObjectId,

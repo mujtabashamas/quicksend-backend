@@ -48,12 +48,13 @@ const sendResendEmail = async (emailData) => {
     const { data, error } = await resend.emails.send(resendEmail);
     if (error) {
       // log error
-      return null;
+      console.log(error);
+      return error;
     }
 
     console.log(data);
 
-    return true;
+    return data;
   } catch (err) {
     console.log(err);
     return null;
@@ -67,12 +68,13 @@ const sendResendBatchEmails = async (emailData) => {
     const { data, error } = await resend.batch.send(resendEmails);
     if (error) {
       // log error
-      return null;
+      console.log(error);
+      return error;
     }
 
     console.log(data);
 
-    return true;
+    return data;
   } catch (err) {
     console.log(err);
     return null;
@@ -84,12 +86,13 @@ const addResendDomain = async (domain) => {
     const { data, error } = await resend.domains.add(domain);
     if (error) {
       // log error
-      return null;
+      console.log(error);
+      return error;
     }
 
     console.log(data);
 
-    return true;
+    return data;
   } catch (err) {
     console.log(err);
     return null;
@@ -100,13 +103,13 @@ const getResendDomain = async (domain) => {
   try {
     const { data, error } = await resend.domains.get(domain);
     if (error) {
-      // log error
-      return null;
+      console.log(error);
+      return error;
     }
 
     console.log(data);
 
-    return true;
+    return data;
   } catch (err) {
     console.log(err);
     return null;
@@ -117,12 +120,12 @@ const verifyResendDomain = async (domain) => {
   try {
     const { data, error } = await resend.domains.verify(domain);
     if (error) {
-      // log error
-      return null;
+      console.log(error);
+      return error;
     }
 
     console.log(data);
-    return true;
+    return data;
   } catch (err) {
     console.log(err);
     return null;

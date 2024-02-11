@@ -18,7 +18,7 @@ const getEmail = async (req, res) => {
 }
 
 const addEmailToStrategy = async (req, res) => {
-  const { subject, body, attachments, sentDate, strategyId } = req.body;
+  const { subject, body, attachments, shipInDays, strategyId } = req.body;
 
   try {
     let strategy = await strategyModel.findById(strategyId);
@@ -30,7 +30,7 @@ const addEmailToStrategy = async (req, res) => {
       subject,
       body,
       attachments,
-      sentDate,
+      shipInDays: parseInt(shipInDays),
       strategyId: strategyId,
       workspaceId: strategy.workspaceId
     });
@@ -47,7 +47,7 @@ const addEmailToStrategy = async (req, res) => {
 }
 
 const editStrategyEmail = async (req, res) => {
-  const { subject, body, attachments, sentDate } = req.body;
+  const { subject, body, attachments, shipInDays } = req.body;
   const emailId = req.params.id;
   try {
 
@@ -63,7 +63,7 @@ const editStrategyEmail = async (req, res) => {
     email.subject = subject;
     email.body = body;
     email.attachments = attachments;
-    email.sentDate = sentDate;
+    email.shipInDays = parseInt(shipInDays);
     email = await email.save();
 
     return res.status(200).json({ message: 'Email updated successfully', result: email });

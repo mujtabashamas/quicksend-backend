@@ -103,12 +103,13 @@ const startEmailStrategy = async (req, res) => {
       return res.status(404).json({ message: 'Strategy not found', result: false });
     }
 
-    const { clients } = req.body;
+    const { clients, type } = req.body;
 
     // start strategy
     let strategyTask = new strategyTaskModel({
       status: 'pending',
       clients,
+      type,
       strategyId,
       workspaceId
     });
