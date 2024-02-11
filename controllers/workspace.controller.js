@@ -2,10 +2,16 @@ const CONSTANTS = require('../constants');
 const workspaceModel = require('../models/workspace.model');
 const userModel = require('../models/user.model');
 const senderEmailModel = require('../models/senderEmail.model');
-const domainModel = require('../models/domain.model');
+const senderDomainModel = require('../models/senderDomain.model');
 const categoryModel = require('../models/category.model');
 const supportModel = require('../models/support.model');
 const { v4: uuidv4 } = require('uuid');
+
+const {
+  addResendDomain,
+  getResendDomain,
+  verifyResendDomain
+} = require('../services/resend.service');
 
 function addDays(date, days) {
   days = parseInt(days[0]);
@@ -164,11 +170,30 @@ const addSenderEmail = async (req, res) => {
 
     const { address } = req.body;
 
+    let senderEmailExist = await senderEmailModel.findOne({ address, workspaceId: workspace._id });
+    if (senderEmailExist) {
+      return res.status(400).json({ message: 'Sender email already exist', result: false });
+    }
+
     let domain = address.split("@")[1];
 
-    let domainCheck = await domainModel.findOne({ domain });
-    if (!domainCheck) {
+    let senderDomain = await senderDomainModel.findOne({ domain });
+    if (!senderDomain) {
+      let resendDomain = await addResendDomain(domain);
+      if (!resendDomain) {
+        return res.status(400).json({ message: 'Domain is invalid', result: false });
+      }
 
+      senderDomain = new senderDomainModel({
+        domain,
+        records: resendDomain.records,
+        resendResult: resendDomain,
+        workspaceId: workspace._id
+      });
+    } else {
+      if (!senderDomain.verified) {
+        return res.status(400).json({ message: 'Verify domain first', result: false });
+      }
     }
 
     let code = uuidv4();
@@ -177,11 +202,67 @@ const addSenderEmail = async (req, res) => {
       address,
       code,
       codeExpires,
+      senderDomainId: senderDomain._id,
       workspaceId: workspace._id
     });
     senderEmail = await senderEmail.save();
 
     return res.status(200).json({ message: 'Sender email added', result: senderEmail });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: 'Internal server error', result: false });
+  }
+}
+
+const verifySenderEmailDomain = async (req, res) => {
+  try {
+    let user = req.user;
+    let workspaceId = user.defaultWorkspaceId;
+    const senderEmailId = req.params.id;
+
+    let senderEmail = await senderEmailModel.findOne({ _id: senderEmailId, workspaceId });
+    if (!senderEmail) {
+      return res.status(400).json({ message: 'Sender email not found', result: false });
+    }
+
+    let senderDomain = await senderDomainModel.findById(senderEmail.senderDomainId);
+    if (!senderDomain) {
+      return res.status(400).json({ message: 'Sender domain not found', result: false });
+    }
+
+    let resendDomainId = senderDomain.resendResult.id;
+
+    let verify = await verifyResendDomain(resendDomainId);
+    if (!verify) {
+      return res.status(400).json({ message: 'Domain verification failed', result: false });
+    }
+
+    let resendDomain = await getResendDomain(resendDomainId);
+    if (!resendDomain) {
+      return res.status(400).json({ message: 'Domain verification failed', result: false });
+    }
+
+    //Possible domain status return types include "not_started", "pending", "verified", "failure", and "temporary_failure".
+    if (resendDomain.status === "not_started") {
+      return res.status(400).json({ message: 'Domain verification not started', result: false });
+    }
+
+    if (resendDomain.status === "pending") {
+      return res.status(400).json({ message: 'Domain verification pending', result: false });
+    }
+
+    if (resendDomain.status === "failure" || resendDomain.status === "temporary_failure") {
+      return res.status(400).json({ message: 'Domain verification failed, check dns records', result: false });
+    }
+
+    if (resendDomain.status === "verified") {
+      senderDomain.verified = true;
+      senderDomain.resendResult = resendDomain;
+      senderDomain.records = resendDomain.records;
+      senderDomain = await senderDomain.save();
+    }
+
+    return res.status(200).json({ message: 'Domain verified', result: true });
   } catch (err) {
     console.log(err);
     return res.status(500).json({ message: 'Internal server error', result: false });
@@ -198,7 +279,6 @@ const getSenderEmails = async (req, res) => {
     }
 
     let senderEmails = await senderEmailModel.find({ workspaceId: workspace._id });
-    console.log(senderEmails);
     senderEmails = senderEmails.map(senderEmail => {
       return {
         _id: senderEmail._id,
@@ -355,6 +435,7 @@ module.exports = {
   removeUserFromWorkspace,
   addSenderEmail,
   getSenderEmails,
+  verifySenderEmailDomain,
   removeSenderEmail,
   addorEditCategory,
   getCategories,

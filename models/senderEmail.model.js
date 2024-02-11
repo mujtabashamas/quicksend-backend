@@ -25,6 +25,10 @@ var senderEmailSchema = new Schema({
     type: Schema.Types.ObjectId,
     ref: 'Category'
   },
+  senderDomainId: {
+    type: Schema.Types.ObjectId,
+    ref: 'SenderDomain'
+  },
   workspaceId: {
     type: Schema.Types.ObjectId,
     ref: 'Workspace'

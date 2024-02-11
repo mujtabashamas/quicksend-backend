@@ -1,7 +1,7 @@
 var mongoose = require('mongoose');
 var Schema = mongoose.Schema;
 
-var domainSchema = new Schema({
+var senderDomain = new Schema({
   domain: {
     type: String,
     default: ''
@@ -29,6 +29,6 @@ var domainSchema = new Schema({
   timestamps: true
 });
 
-const Domain = mongoose.model('Domain', domainSchema);
+const SenderDomain = mongoose.model('SenderDomain', senderDomain);
 
-module.exports = Domain;
+module.exports = SenderDomain;
