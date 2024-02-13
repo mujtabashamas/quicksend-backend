@@ -180,11 +180,11 @@ const verifyEmail = async (req, res) => {
     }
 
     if (user.code !== code) {
-      return res.redirect(`${process.env.APP_URL}`);
+      return res.redirect(`${CONSTANTS.APP_URL}`);
     }
 
     if (user.isVerified) {
-      return res.redirect(`${process.env.APP_URL}`);
+      return res.redirect(`${CONSTANTS.APP_URL}`);
     }
 
     if (!user.isVerified) {

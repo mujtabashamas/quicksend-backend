@@ -8,6 +8,11 @@ const supportModel = require('../models/support.model');
 const { v4: uuidv4 } = require('uuid');
 
 const {
+  sendMail,
+  accountSenderEmailVerificationTemplate
+} = require("../services/email.service");
+
+const {
   addResendDomain,
   getResendDomain,
   verifyResendDomain,
@@ -209,7 +214,7 @@ const addSenderEmail = async (req, res) => {
     }
 
     let code = uuidv4();
-    let codeExpires = addHours(new Date(), 24);
+    let codeExpires = addHours(new Date(), 72);
     let senderEmail = new senderEmailModel({
       address,
       domain,
@@ -219,6 +224,11 @@ const addSenderEmail = async (req, res) => {
       workspaceId: workspace._id
     });
     senderEmail = await senderEmail.save();
+
+    let verifyLink = `${CONSTANTS.APP_URL}/api/workspace/verify-email?code=${code}`
+    console.log(verifyLink);
+    let template = accountSenderEmailVerificationTemplate('Verify Sender Email', verifyLink);
+    await sendMail(user.email, "Verify Sender Email", template);
 
     let result = {
       _id: senderEmail._id,
@@ -239,6 +249,32 @@ const addSenderEmail = async (req, res) => {
   } catch (err) {
     console.log(err);
     return res.status(500).json({ message: 'Internal server error', result: false });
+  }
+}
+
+const verifySenderEmail = async (req, res) => {
+  try {
+    const { code } = req.query;
+
+    let senderEmail = await senderEmailModel.findOne({ code });
+    if (!senderEmail) {
+      return res.redirect(`${CONSTANTS.env.APP_URL}`);
+    }
+
+    if (senderEmail.code !== code) {
+      return res.redirect(`${CONSTANTS.env.APP_URL}`);
+    }
+
+    if (!senderEmail.verified) {
+      senderEmail.code = null
+      senderEmail.verified = true
+      senderEmail = await senderEmail.save()
+    }
+
+    return res.redirect(`${CONSTANTS.APP_VERIFY_EMAIL_REDIRECT_URL}`);
+  } catch (err) {
+    console.error(err)
+    return res.redirect(`${CONSTANTS.APP_URL}`);
   }
 }
 
@@ -485,6 +521,7 @@ module.exports = {
   removeUserFromWorkspace,
   addSenderEmail,
   getSenderEmails,
+  verifySenderEmail,
   verifySenderEmailDomain,
   removeSenderEmail,
   addorEditCategory,

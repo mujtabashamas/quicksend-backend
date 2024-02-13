@@ -11,6 +11,7 @@ const SMTP_FROM = process.env.SMTP_FROM;
 
 const APP_NAME = process.env.APP_NAME;
 const APP_URL = process.env.APP_URL;
+const APP_VERIFY_EMAIL_REDIRECT_URL = process.env.APP_VERIFY_EMAIL_REDIRECT_URL;
 const APP_LOGO = process.env.APP_LOGO;
 const APP_BACKEND_URL = process.env.APP_BACKEND_URL;
 
@@ -44,6 +45,7 @@ module.exports = {
   SMTP_FROM,
   APP_NAME,
   APP_URL,
+  APP_VERIFY_EMAIL_REDIRECT_URL,
   APP_LOGO,
   APP_BACKEND_URL,
   RESEND_API_KEY,

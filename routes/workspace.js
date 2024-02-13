@@ -8,6 +8,7 @@ const {
   removeUserFromWorkspace,
   addSenderEmail,
   getSenderEmails,
+  verifySenderEmail,
   verifySenderEmailDomain,
   removeSenderEmail,
   addorEditCategory,
@@ -23,6 +24,7 @@ router.post('/sender-email', authorization, addSenderEmail);
 router.get('/sender-email', authorization, getSenderEmails);
 router.post('/sender-email/verify/:id', authorization, verifySenderEmailDomain);
 router.delete('/sender-email/:id', authorization, removeSenderEmail);
+router.get('/verify-email', verifySenderEmail);
 
 router.post('/category', authorization, addorEditCategory);
 router.get('/category', authorization, getCategories);
