@@ -35,11 +35,7 @@ function scheduleBatchEmailTask() {
   }
 }
 
-// scheduleStrategyTask()
-
-scheduleBatchEmailTask();
-
 // Schedule a job to run every 1 min
-// cron.schedule('*/1 * * * *', scheduleStrategyTask);
-// cron.schedule('*/1 * * * *', scheduleSingleEmailTask);
-// cron.schedule('*/1 * * * *', scheduleBatchEmailTask);
+cron.schedule('*/1 * * * *', scheduleStrategyTask);
+cron.schedule('*/1 * * * *', scheduleSingleEmailTask);
+cron.schedule('*/1 * * * *', scheduleBatchEmailTask);
