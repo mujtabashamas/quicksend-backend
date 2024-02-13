@@ -6,12 +6,14 @@ const {
   addorEditEmailStrategy,
   deleteEmailStrategy,
   getEmailStrategies,
-  getEmailStrategy
+  getEmailStrategy,
+  startEmailStrategy
 } = require('../controllers/strategy.controller');
 
 router.post('/', authorization, addorEditEmailStrategy);
 router.delete('/:id', authorization, deleteEmailStrategy);
 router.get('/', authorization, getEmailStrategies);
 router.get('/:id', authorization, getEmailStrategy);
+router.post('/start/:id', authorization, startEmailStrategy);
 
 module.exports = router;

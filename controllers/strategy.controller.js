@@ -126,5 +126,6 @@ module.exports = {
   addorEditEmailStrategy,
   deleteEmailStrategy,
   getEmailStrategies,
-  getEmailStrategy
+  getEmailStrategy,
+  startEmailStrategy
 }
