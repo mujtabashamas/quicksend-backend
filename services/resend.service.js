@@ -49,15 +49,24 @@ const sendResendEmail = async (emailData) => {
     if (error) {
       // log error
       console.log(error);
-      return null;
+      return {
+        status: false,
+        result: error
+      };
     }
 
     //console.log(data);
 
-    return data;
+    return {
+      status: true,
+      result: data
+    };
   } catch (err) {
     console.log(err);
-    return null;
+    return {
+      status: false,
+      result: null
+    };
   }
 }
 
@@ -69,15 +78,24 @@ const sendResendBatchEmails = async (emailData) => {
     if (error) {
       // log error
       console.log(error);
-      return null;
+      return {
+        status: false,
+        result: error
+      };
     }
 
     //console.log(data);
 
-    return data;
+    return {
+      status: true,
+      result: data
+    };
   } catch (err) {
     console.log(err);
-    return null;
+    return {
+      status: false,
+      result: null
+    };
   }
 }
 

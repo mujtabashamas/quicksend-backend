@@ -24,32 +24,26 @@ const sendSingleResendEmail = async (from, to, subject, body, attachments) => {
     }
 
     let result = await sendResendEmail(emailData);
-    if (!result) {
-      //log error
-      return false;
-    }
-
     return result;
   } catch (err) {
     console.log(err);
-    return false;
+    return {
+      status: false,
+      result: null
+    };
   }
 }
 
 const sendBatchResendEmail = async (emailsData) => {
   try {
     let result = await sendResendBatchEmails(emailsData);
-    if (!result) {
-      //log error
-      return false;
-    }
-
-    console.log(result);
-
     return result;
   } catch (err) {
     console.log(err);
-    return false;
+    return {
+      status: false,
+      result: null
+    };
   }
 }
 
@@ -81,10 +75,10 @@ const checkSingleEmailTasks = async () => {
             attachments = email.attachments;
 
             let sent = await sendSingleResendEmail(from, to, subject, body, attachments);
-            if (sent) {
-              await emailTaskModel.updateOne({ _id: task._id }, { emailStatus: "completed", resendResult: sent });
+            if (sent.status) {
+              await emailTaskModel.updateOne({ _id: task._id }, { emailStatus: "completed", resendResult: sent.result });
             } else {
-              await emailTaskModel.updateOne({ _id: task._id }, { emailStatus: "failed", resendResult: sent });
+              await emailTaskModel.updateOne({ _id: task._id }, { emailStatus: "failed", resendResult: sent.result });
             }
           }
         }
@@ -128,10 +122,10 @@ const checkBatchEmailTasks = async () => {
             }
 
             let sent = await sendBatchResendEmail(emailsData);
-            if (sent) {
-              await emailTaskModel.updateOne({ _id: task._id }, { emailStatus: "completed", resendResult: sent });
+            if (sent.status) {
+              await emailTaskModel.updateOne({ _id: task._id }, { emailStatus: "completed", resendResult: sent.result });
             } else {
-              await emailTaskModel.updateOne({ _id: task._id }, { emailStatus: "failed", resendResult: sent });
+              await emailTaskModel.updateOne({ _id: task._id }, { emailStatus: "failed", resendResult: sent.result });
             }
           }
         }
