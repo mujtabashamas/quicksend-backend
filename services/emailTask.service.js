@@ -17,9 +17,13 @@ const sendSingleResendEmail = async (from, to, subject, body, attachments) => {
       html: body,
     };
 
-    if (attachments.length > 0) {
-      emailData.attachments = attachments;
+    if (attachments) {
+      if (attachments.length > 0) {
+        emailData.attachments = attachments;
+      }
     }
+
+    console.log(emailData)
 
     let result = await sendResendEmail(emailData);
     if (!result) {
@@ -52,6 +56,7 @@ const sendBatchResendEmail = async (emailsData) => {
 const checkSingleEmailTasks = async () => {
   try {
     let emailTask = await emailTaskModel.find({ emailStatus: "pending", status: "active", type: "single" });
+    console.log(`[+] - ${emailTask.length} single email tasks found`);
     if (emailTask.length > 0) {
       for (let i = 0; i < emailTask.length; i++) {
         let task = emailTask[i];
@@ -82,6 +87,8 @@ const checkSingleEmailTasks = async () => {
               await emailTaskModel.updateOne({ _id: task._id }, { emailStatus: "failed", resendResult: sent });
             }
           }
+        } else {
+          console.log('toShipDate date has not passed the current date');
         }
       }
     }
