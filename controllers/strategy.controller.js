@@ -1,11 +1,7 @@
 const CONSTANTS = require("../constants");
-const jwt = require('jsonwebtoken');
-const { v4: uuidv4 } = require('uuid');
 
-const userModel = require('../models/user.model');
 const strategyModel = require('../models/strategy.model');
 const categoryModel = require('../models/category.model');
-const workspaceModel = require('../models/workspace.model');
 const strategyTaskModel = require('../models/strategyTask.model');
 
 const addorEditEmailStrategy = async (req, res) => {

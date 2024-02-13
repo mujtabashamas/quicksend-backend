@@ -14,6 +14,7 @@ const authRoute = require("./routes/auth");
 const strategyRoute = require("./routes/strategy");
 const workspaceRoute = require("./routes/workspace");
 const emailRoute = require("./routes/email");
+const analyticsRoute = require("./routes/analytics");
 
 const app = express();
 
@@ -66,5 +67,6 @@ app.use('/api/auth', authRoute);
 app.use('/api/workspace', workspaceRoute);
 app.use('/api/strategy', strategyRoute);
 app.use('/api/strategy/emails', emailRoute);
+app.use('/api/analytics', analyticsRoute);
 
 module.exports = app;
