@@ -49,10 +49,10 @@ const sendResendEmail = async (emailData) => {
     if (error) {
       // log error
       console.log(error);
-      return error;
+      return null;
     }
 
-    console.log(data);
+    //console.log(data);
 
     return data;
   } catch (err) {
@@ -69,10 +69,10 @@ const sendResendBatchEmails = async (emailData) => {
     if (error) {
       // log error
       console.log(error);
-      return error;
+      return null;
     }
 
-    console.log(data);
+    //console.log(data);
 
     return data;
   } catch (err) {
@@ -90,7 +90,7 @@ const addResendDomain = async (domain) => {
       return error;
     }
 
-    console.log(data);
+    //console.log(data);
 
     return data;
   } catch (err) {
@@ -107,7 +107,7 @@ const getResendDomain = async (domainId) => {
       return error;
     }
 
-    console.log(data);
+    //console.log(data);
 
     return data;
   } catch (err) {
@@ -124,7 +124,7 @@ const verifyResendDomain = async (domainId) => {
       return error;
     }
 
-    console.log(data);
+    //console.log(data);
     return data;
   } catch (err) {
     console.log(err);
@@ -140,7 +140,7 @@ const deleteResendDomain = async (domainId) => {
       return error;
     }
 
-    console.log(data);
+    //console.log(data);
     return data;
   } catch (err) {
     console.log(err);

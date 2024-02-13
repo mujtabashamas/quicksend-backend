@@ -23,8 +23,6 @@ const sendSingleResendEmail = async (from, to, subject, body, attachments) => {
       }
     }
 
-    console.log(emailData)
-
     let result = await sendResendEmail(emailData);
     if (!result) {
       //log error
@@ -45,6 +43,8 @@ const sendBatchResendEmail = async (emailsData) => {
       //log error
       return false;
     }
+
+    console.log(result);
 
     return result;
   } catch (err) {
@@ -87,8 +87,6 @@ const checkSingleEmailTasks = async () => {
               await emailTaskModel.updateOne({ _id: task._id }, { emailStatus: "failed", resendResult: sent });
             }
           }
-        } else {
-          console.log('toShipDate date has not passed the current date');
         }
       }
     }
@@ -103,6 +101,7 @@ const checkSingleEmailTasks = async () => {
 const checkBatchEmailTasks = async () => {
   try {
     let emailTask = await emailTaskModel.find({ emailStatus: "pending", status: "active", type: "batch" });
+    console.log(`[+] - ${emailTask.length} batch email tasks found`);
     if (emailTask.length > 0) {
       for (let i = 0; i < emailTask.length; i++) {
         let task = emailTask[i];
@@ -115,11 +114,10 @@ const checkBatchEmailTasks = async () => {
           await emailTaskModel.updateOne({ _id: task._id }, { emailStatus: "running" });
 
           let emailsData = [];
-
           let email = await emailModel.findById(task.emailId);
           if (email) {
-            for (let i = 0; i < task.clients; i++) {
-              let client = task.clients[i];
+            for (let j = 0; j < task.clients.length; j++) {
+              let client = task.clients[j];
               let emailData = {
                 from: `${client.clientName} <${task.senderEmail}>`,
                 to: client.customerEmail,
