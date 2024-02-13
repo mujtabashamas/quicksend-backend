@@ -11,8 +11,8 @@ var senderDomain = new Schema({
     default: false
   },
   records: {
-    type: String,
-    default: ''
+    type: Array,
+    default: []
   },
   resendResult: {
     type: Object,

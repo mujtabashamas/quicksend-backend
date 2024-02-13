@@ -23,6 +23,7 @@ mongoose
   .then(
     () => {
       console.log("Mongo Connected");
+      require('./services/cron.service');
     },
     (err) => {
       /** handle initial connection error */

@@ -59,7 +59,9 @@ const createBatchEmailTasks = async (clients, type, strategy, senderEmail, categ
 
 const checkStrategyTasks = async () => {
   try {
+    console.log("runnng")
     let strategyTasks = await strategyTaskModel.find({ status: "pending" });
+    console.log(`[+] - ${strategyTasks.length} strategy tasks found`)
     if (strategyTasks.length > 0) {
       for (let i = 0; i < strategyTasks.length; i++) {
         let task = strategyTasks[i];
@@ -68,44 +70,47 @@ const checkStrategyTasks = async () => {
 
         let strategy = await strategyModel.findById(task.strategyId);
         if (strategy) {
-          let category = await categoryModel.findById(task.categoryId);
+          let category = await categoryModel.findById(strategy.categoryId);
           if (category) {
-            let senderEmail = await senderEmailModel.findById(task.senderEmailId);
+            let senderEmail = await senderEmailModel.findById(category.senderEmailId);
+            if (senderEmail) {
 
-            let emailTemplates = await emailModel.find({ strategyId: task.strategyId });
-            if (emailTemplates.length > 0) {
-              for (let i = 0; i < emailTemplates.length; i++) {
-                let emailTemplate = emailTemplates[i];
+              let emailTemplates = await emailModel.find({ strategyId: task.strategyId });
+              console.log(`[+] - ${emailTemplates.length} email templates found`);
+              if (emailTemplates.length > 0) {
+                for (let j = 0; j < emailTemplates.length; j++) {
+                  let emailTemplate = emailTemplates[j];
 
-                if (task.type === "single") {
-                  for (let j = 0; j < task.clients.length; j++) {
-                    let client = task.clients[j];
+                  if (task.type === "single") {
+                    for (let k = 0; k < task.clients.length; k++) {
+                      let client = task.clients[k];
 
-                    let result = await createSingleEmailTasks(client.clientName, client.customerEmail, task.type, strategy, senderEmail, category, emailTemplate);
+                      let result = await createSingleEmailTasks(client.clientName, client.customerEmail, task.type, strategy, senderEmail, category, emailTemplate);
+                      if (result) {
+                        // log success
+                        console.log("Single Email task created successfully");
+                      } else {
+                        console.log('Error creating email task');
+                        // log error
+                      }
+                    }
+                  } else if (task.type === "batch") {
+                    let result = await createBatchEmailTasks(task.clients, task.type, strategy, senderEmail, category, emailTemplate);
                     if (result) {
                       // log success
-                      console.log("Single Email task created successfully");
+                      console.log("Batch Email task created successfully");
                     } else {
                       console.log('Error creating email task');
                       // log error
                     }
-                  }
-                } else if (task.type === "batch") {
-                  let result = await createBatchEmailTasks(task.clients, task.type, strategy, senderEmail, category, emailTemplate);
-                  if (result) {
-                    // log success
-                    console.log("Batch Email task created successfully");
                   } else {
-                    console.log('Error creating email task');
-                    // log error
+                    console.log(`Task type not defined: ${task.type}`);
                   }
-                } else {
-                  console.log(`Task type not defined: ${task.type}`);
                 }
-              }
 
-              // mark complete
-              await strategyTaskModel.updateOne({ _id: task._id }, { status: "completed" });
+                // mark complete
+                await strategyTaskModel.updateOne({ _id: task._id }, { status: "completed" });
+              }
             }
           }
         }
@@ -119,7 +124,6 @@ const checkStrategyTasks = async () => {
     return false;
   }
 };
-
 
 module.exports = {
   checkStrategyTasks

@@ -83,7 +83,7 @@ const sendResendBatchEmails = async (emailData) => {
 
 const addResendDomain = async (domain) => {
   try {
-    const { data, error } = await resend.domains.add(domain);
+    const { data, error } = await resend.domains.create({ name: domain });
     if (error) {
       // log error
       console.log(error);
@@ -99,9 +99,9 @@ const addResendDomain = async (domain) => {
   }
 }
 
-const getResendDomain = async (domain) => {
+const getResendDomain = async (domainId) => {
   try {
-    const { data, error } = await resend.domains.get(domain);
+    const { data, error } = await resend.domains.get(domainId);
     if (error) {
       console.log(error);
       return error;
@@ -116,9 +116,25 @@ const getResendDomain = async (domain) => {
   }
 }
 
-const verifyResendDomain = async (domain) => {
+const verifyResendDomain = async (domainId) => {
   try {
-    const { data, error } = await resend.domains.verify(domain);
+    const { data, error } = await resend.domains.verify(domainId);
+    if (error) {
+      console.log(error);
+      return error;
+    }
+
+    console.log(data);
+    return data;
+  } catch (err) {
+    console.log(err);
+    return null;
+  }
+}
+
+const deleteResendDomain = async (domainId) => {
+  try {
+    const { data, error } = await resend.domains.remove(domainId);
     if (error) {
       console.log(error);
       return error;
@@ -137,5 +153,6 @@ module.exports = {
   sendResendBatchEmails,
   addResendDomain,
   getResendDomain,
-  verifyResendDomain
+  verifyResendDomain,
+  deleteResendDomain
 }

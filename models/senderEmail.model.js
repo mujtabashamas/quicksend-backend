@@ -14,6 +14,10 @@ var senderEmailSchema = new Schema({
     type: String,
     default: ''
   },
+  domain: {
+    type: String,
+    default: ''
+  },
   codeExpires: {
     type: Date
   },

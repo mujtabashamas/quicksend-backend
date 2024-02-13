@@ -10,8 +10,10 @@ const { v4: uuidv4 } = require('uuid');
 const {
   addResendDomain,
   getResendDomain,
-  verifyResendDomain
+  verifyResendDomain,
+  deleteResendDomain
 } = require('../services/resend.service');
+const { get } = require('mongoose');
 
 function addDays(date, days) {
   days = parseInt(days[0]);
@@ -170,18 +172,23 @@ const addSenderEmail = async (req, res) => {
 
     const { address } = req.body;
 
-    let senderEmailExist = await senderEmailModel.findOne({ address, workspaceId: workspace._id });
-    if (senderEmailExist) {
-      return res.status(400).json({ message: 'Sender email already exist', result: false });
-    }
-
     let domain = address.split("@")[1];
-
     let senderDomain = await senderDomainModel.findOne({ domain });
     if (!senderDomain) {
       let resendDomain = await addResendDomain(domain);
       if (!resendDomain) {
         return res.status(400).json({ message: 'Domain is invalid', result: false });
+      }
+
+      if (resendDomain.hasOwnProperty('statusCode')) {
+        if (resendDomain.statusCode !== 200) {
+          return res.status(400).json({ message: resendDomain.message, result: false });
+        }
+      }
+
+      let senderEmailExist = await senderEmailModel.findOne({ address, workspaceId: workspace._id });
+      if (senderEmailExist) {
+        return res.status(400).json({ message: 'Sender email already exist', result: false });
       }
 
       senderDomain = new senderDomainModel({
@@ -190,7 +197,12 @@ const addSenderEmail = async (req, res) => {
         resendResult: resendDomain,
         workspaceId: workspace._id
       });
+      senderDomain = await senderDomain.save();
     } else {
+      if (senderDomain.workspaceId.toString() !== workspace._id.toString()) {
+        return res.status(400).json({ message: 'Domain already allocated', result: false });
+      }
+
       if (!senderDomain.verified) {
         return res.status(400).json({ message: 'Verify domain first', result: false });
       }
@@ -200,6 +212,7 @@ const addSenderEmail = async (req, res) => {
     let codeExpires = addHours(new Date(), 24);
     let senderEmail = new senderEmailModel({
       address,
+      domain,
       code,
       codeExpires,
       senderDomainId: senderDomain._id,
@@ -207,7 +220,22 @@ const addSenderEmail = async (req, res) => {
     });
     senderEmail = await senderEmail.save();
 
-    return res.status(200).json({ message: 'Sender email added', result: senderEmail });
+    let result = {
+      _id: senderEmail._id,
+      address: senderEmail.address,
+      verified: senderEmail.verified,
+      category: senderEmail.category,
+      domain: senderEmail.domain,
+      records: senderDomain.records,
+      domainVerified: senderDomain.verified,
+      status: senderDomain.resendResult.status,
+      createdAt: senderEmail.createdAt,
+      updatedAt: senderEmail.updatedAt
+    };
+
+    return res.status(200).json({
+      message: 'Sender email added', result
+    });
   } catch (err) {
     console.log(err);
     return res.status(500).json({ message: 'Internal server error', result: false });
@@ -278,14 +306,19 @@ const getSenderEmails = async (req, res) => {
       return res.status(400).json({ message: 'Workspace not found', result: false });
     }
 
-    let senderEmails = await senderEmailModel.find({ workspaceId: workspace._id });
+
+
+    let senderEmails = await senderEmailModel.find({ workspaceId: workspace._id }).populate('senderDomainId');
     senderEmails = senderEmails.map(senderEmail => {
       return {
         _id: senderEmail._id,
         address: senderEmail.address,
         verified: senderEmail.verified,
-        codeExpires: senderEmail.codeExpires,
         category: senderEmail.category,
+        domain: senderEmail.domain,
+        records: senderEmail?.senderDomainId?.records,
+        domainVerified: senderEmail?.senderDomainId?.verified,
+        status: senderEmail?.senderDomainId?.resendResult?.status,
         createdAt: senderEmail.createdAt,
         updatedAt: senderEmail.updatedAt
       }
@@ -317,11 +350,28 @@ const removeSenderEmail = async (req, res) => {
       return res.status(400).json({ message: 'Sender email not found', result: false });
     }
 
+    let senderDomain = await senderDomainModel.findById(senderEmail.senderDomainId);
+    if (!senderDomain) {
+      return res.status(400).json({ message: 'Sender domain not found', result: false });
+    }
+
+    let deleteResend = await deleteResendDomain(senderDomain.resendResult.id);
+    if (!deleteResend) {
+      return res.status(400).json({ message: 'Domain deletion failed', result: false });
+    }
+
+    if (deleteResend.hasOwnProperty('statusCode')) {
+      if (deleteResend.statusCode !== 200) {
+        return res.status(400).json({ message: deleteResend.message, result: false });
+      }
+    }
+
     if (senderEmail.workspaceId.toString() !== workspace._id.toString()) {
       return res.status(400).json({ message: 'Sender email not in workspace', result: false });
     }
 
     await senderEmailModel.deleteOne({ _id: senderEmailId });
+    await senderDomainModel.deleteOne({ _id: senderEmail.senderDomainId });
 
     return res.status(200).json({ message: 'Sender email removed', result: true });
   } catch (err) {
