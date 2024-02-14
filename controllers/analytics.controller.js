@@ -20,7 +20,7 @@ const formatClient = (task, clientName, customerEmail) => {
 
 const getEmailStrategyAnalytics = async (req, res) => {
   try {
-    const { category, strategy, page, limit } = req.query;
+    const { category, strategy, client, page, limit } = req.query;
     let workspaceId = req.user.defaultWorkspaceId;
 
     let searchObject = {};
@@ -47,23 +47,37 @@ const getEmailStrategyAnalytics = async (req, res) => {
       }
     }
 
+    // filter for matching clients regex based case insenstive
+    if (typeof client !== "undefined" && client !== "") {
+      let regex = new RegExp(client, 'i');
+      totalTasks = totalTasks.filter(task => {
+        return regex.test(task.clientName) || regex.test(task.customerEmail);
+      });
+    }
+
     // sort based on toShipDate
     totalTasks = totalTasks.sort((a, b) => {
       return new Date(a.toShipDate) - new Date(b.toShipDate);
     });
 
-    // get all unique clients
-    let clients = totalTasks.reduce((acc, task) => {
-      if (!acc.some(client => client.clientName === task.clientName)) {
-        acc.push({
-          clientName: task.clientName,
-          customerEmail: task.customerEmail
-        });
+    let emailSent = totalTasks.filter(task => task.emailStatus === "completed");
+    // month wise graph total counts, month wise count format [{name:"jan", uv:100}]
+    let graphData = emailSent.reduce((acc, task) => {
+      let month = new Date(task.toShipDate).toLocaleString('default', { month: 'short' });
+      let index = acc.findIndex(item => item.name === month);
+      if (index !== -1) {
+        acc[index].uv++;
+      } else {
+        acc.push({ name: month, uv: 1 });
       }
       return acc;
     }, []);
 
-    let emailSent = totalTasks.filter(task => task.emailStatus === "completed").length;
+    let graph = {
+      count: emailSent.length,
+      data: graphData
+    }
+
     let count = totalTasks.length;
     let totalPages = Math.ceil(count / limit);
     let startIndex = (page - 1) * limit;
@@ -73,9 +87,60 @@ const getEmailStrategyAnalytics = async (req, res) => {
     return res.status(200).json({
       message: 'Email Tasks fetched successfully',
       result: {
-        clients,
         tasks,
-        emailSentCount: emailSent,
+        count,
+        limit: parseInt(limit),
+        pages: parseInt(totalPages),
+        page: parseInt(page),
+        graph
+      }
+    });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: "Server Error", result: false });
+  }
+};
+
+const getEmailStrategyClients = async (req, res) => {
+  try {
+    const { page, limit } = req.query;
+    let workspaceId = req.user.defaultWorkspaceId;
+
+    let singleTasks = await emailTaskModel.find({ workspaceId, type: "single" });
+    let batchTasks = await emailTaskModel.find({ workspaceId, type: "batch" });
+
+    let totalClients = singleTasks.map(task => {
+      return {
+        clientName: task.clientName,
+        customerEmail: task.customerEmail
+      };
+    });
+
+    for (let i = 0; i < batchTasks.length; i++) {
+      let task = batchTasks[i];
+      for (let j = 0; j < task.clients.length; j++) {
+        let client = task.clients[j];
+        // check if cleint already exists
+        let exists = totalClients.some(client => (client.clientName === client.clientName && client.customerEmail === client.customerEmail));
+        if (!exists) {
+          totalClients.push({
+            clientName: client.clientName,
+            customerEmail: client.customerEmail
+          });
+        }
+      }
+    }
+
+    let count = totalClients.length;
+    let totalPages = Math.ceil(count / limit);
+    let startIndex = (page - 1) * limit;
+    let endIndex = page * limit;
+    let clients = totalClients.slice(startIndex, endIndex);
+
+    return res.status(200).json({
+      message: 'Email Tasks fetched successfully',
+      result: {
+        clients,
         count,
         limit: parseInt(limit),
         pages: parseInt(totalPages),
@@ -88,6 +153,25 @@ const getEmailStrategyAnalytics = async (req, res) => {
   }
 };
 
+const deactivateTasks = async (req, res) => {
+  try {
+    const { taskIds } = req.body;
+    let workspaceId = req.user.defaultWorkspaceId;
+
+    let tasks = await strategyTaskModel.updateMany({ _id: { $in: taskIds }, workspaceId }, { status: "inactive" });
+
+    return res.status(200).json({
+      message: 'Tasks deactivated successfully',
+      result: true
+    });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: "Server Error", result: false });
+  }
+}
+
 module.exports = {
-  getEmailStrategyAnalytics
+  getEmailStrategyAnalytics,
+  getEmailStrategyClients,
+  deactivateTasks
 }
