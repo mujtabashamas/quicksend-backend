@@ -10,6 +10,7 @@ const {
   getSenderEmails,
   verifySenderEmail,
   verifySenderEmailDomain,
+  verifySenderEmailApp,
   removeSenderEmail,
   addorEditCategory,
   getCategories,
@@ -25,6 +26,7 @@ router.get('/sender-email', authorization, getSenderEmails);
 router.post('/sender-email/verify/:id', authorization, verifySenderEmailDomain);
 router.delete('/sender-email/:id', authorization, removeSenderEmail);
 router.get('/verify-email', verifySenderEmail);
+router.post('/verify-email', verifySenderEmailApp);
 
 router.post('/category', authorization, addorEditCategory);
 router.get('/category', authorization, getCategories);

@@ -451,7 +451,7 @@ function accountResetPasswordTemplate(subject, link) {
 </html>`;
 }
 
-function accountSenderEmailVerificationTemplate(subject, link) {
+function accountSenderEmailVerificationTemplate(subject, code, link) {
 	return `
   <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -594,6 +594,7 @@ function accountSenderEmailVerificationTemplate(subject, link) {
 			font-family: sans-serif;" class="paragraph">
             <span style="font-weight: bold">Verify Sender Email<br>
               Click below to verify the the sender email.
+							Code: ${code}
 						</td>
 					</tr>
 

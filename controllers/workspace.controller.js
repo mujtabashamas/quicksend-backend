@@ -227,7 +227,7 @@ const addSenderEmail = async (req, res) => {
 
     let verifyLink = `${CONSTANTS.APP_URL}/api/workspace/verify-email?code=${code}`
     console.log(verifyLink);
-    let template = accountSenderEmailVerificationTemplate('Verify Sender Email', verifyLink);
+    let template = accountSenderEmailVerificationTemplate('Verify Sender Email', code, verifyLink);
     await sendMail(user.email, "Verify Sender Email", template);
 
     let result = {
@@ -275,6 +275,32 @@ const verifySenderEmail = async (req, res) => {
   } catch (err) {
     console.error(err)
     return res.redirect(`${CONSTANTS.APP_URL}`);
+  }
+}
+
+const verifySenderEmailApp = async (req, res) => {
+  try {
+    const { code } = req.body;
+
+    let senderEmail = await senderEmailModel.findOne({ code });
+    if (!senderEmail) {
+      return res.status(400).json({ message: 'Sender email not found', result: false });
+    }
+
+    if (senderEmail.code !== code) {
+      return res.status(400).json({ message: 'Invalid code', result: false });
+    }
+
+    if (!senderEmail.verified) {
+      senderEmail.code = null
+      senderEmail.verified = true
+      senderEmail = await senderEmail.save()
+    }
+
+    return res.status(200).json({ message: 'Sender email verified', result: true });
+  } catch (err) {
+    console.error(err)
+    return res.status(500).json({ message: 'Internal server error', result: false });
   }
 }
 
@@ -523,6 +549,7 @@ module.exports = {
   getSenderEmails,
   verifySenderEmail,
   verifySenderEmailDomain,
+  verifySenderEmailApp,
   removeSenderEmail,
   addorEditCategory,
   getCategories,
