@@ -111,6 +111,7 @@ const getEmailStrategyClients = async (req, res) => {
 
     let totalClients = singleTasks.map(task => {
       return {
+        category: task.category,
         clientName: task.clientName,
         customerEmail: task.customerEmail
       };
@@ -124,6 +125,7 @@ const getEmailStrategyClients = async (req, res) => {
         let exists = totalClients.some(client => (client.clientName === client.clientName && client.customerEmail === client.customerEmail));
         if (!exists) {
           totalClients.push({
+            category: task.category,
             clientName: client.clientName,
             customerEmail: client.customerEmail
           });
