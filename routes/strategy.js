@@ -3,14 +3,16 @@ const router = express.Router();
 const authorization = require('../middlewares/authorization');
 
 const {
-  addorEditEmailStrategy,
+  addEmailStrategy,
+  editEmailStrategy,
   deleteEmailStrategy,
   getEmailStrategies,
   getEmailStrategy,
   startEmailStrategy,
 } = require('../controllers/strategy.controller');
 
-router.post('/', authorization, addorEditEmailStrategy);
+router.post('/', authorization, addEmailStrategy);
+router.put('/:id', authorization, editEmailStrategy);
 router.delete('/:id', authorization, deleteEmailStrategy);
 router.get('/', authorization, getEmailStrategies);
 router.get('/:id', authorization, getEmailStrategy);

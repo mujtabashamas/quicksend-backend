@@ -449,7 +449,7 @@ const removeSenderEmail = async (req, res) => {
 }
 
 // category management
-const addorEditCategory = async (req, res) => {
+const addCategory = async (req, res) => {
   try {
     let user = req.user;
     let workspace = await workspaceModel.findById(user.defaultWorkspaceId);
@@ -466,30 +466,60 @@ const addorEditCategory = async (req, res) => {
 
     let category = await categoryModel.findOne({ name, workspaceId: workspace._id });
     if (category) {
-      category.senderEmail = senderEmail;
-      category.senderEmailId = senderEmailExist._id;
-      category = await category.save();
-
-      senderEmailExist.category = name;
-      senderEmailExist.categoryId = category._id;
-      senderEmailExist = await senderEmailExist.save();
-
-      return res.status(200).json({ message: 'Category updated', result: category });
-    } else {
-      category = new categoryModel({
-        name,
-        senderEmail,
-        senderEmailId: senderEmailExist._id,
-        workspaceId: workspace._id
-      });
-      category = await category.save();
-
-      senderEmailExist.category = name;
-      senderEmailExist.categoryId = category._id;
-      senderEmailExist = await senderEmailExist.save();
-
-      return res.status(200).json({ message: 'Category added', result: category });
+      return res.status(400).json({ message: 'Category already exist', result: false });
     }
+
+    category = new categoryModel({
+      name,
+      senderEmail,
+      senderEmailId: senderEmailExist._id,
+      workspaceId: workspace._id
+    });
+    category = await category.save();
+
+    senderEmailExist.category = name;
+    senderEmailExist.categoryId = category._id;
+    senderEmailExist = await senderEmailExist.save();
+
+    return res.status(200).json({ message: 'Category added', result: category });
+
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: 'Internal server error', result: false });
+  }
+}
+
+const editCategory = async (req, res) => {
+  try {
+    let user = req.user;
+    let workspace = await workspaceModel.findById(user.defaultWorkspaceId);
+    if (!workspace) {
+      return res.status(400).json({ message: 'Workspace not found', result: false });
+    }
+
+    const categoryId = req.params.id;
+    const { name, senderEmail } = req.body;
+
+    let senderEmailExist = await senderEmailModel.findOne({ address: senderEmail, workspaceId: workspace._id });
+    if (!senderEmailExist) {
+      return res.status(400).json({ message: 'Sender email not found', result: false });
+    }
+
+    let category = await categoryModel.findOne({ _id: categoryId, workspaceId: workspace._id });
+    if (!category) {
+      return res.status(400).json({ message: 'Category not found', result: false });
+    }
+
+    category.senderEmail = senderEmail;
+    category.senderEmailId = senderEmailExist._id;
+    category = await category.save();
+
+    senderEmailExist.category = name;
+    senderEmailExist.categoryId = category._id;
+    senderEmailExist = await senderEmailExist.save();
+
+    return res.status(200).json({ message: 'Category updated', result: category });
+
   } catch (err) {
     console.log(err);
     return res.status(500).json({ message: 'Internal server error', result: false });
@@ -557,7 +587,8 @@ module.exports = {
   verifySenderEmailDomain,
   verifySenderEmailApp,
   removeSenderEmail,
-  addorEditCategory,
+  addCategory,
+  editCategory,
   getCategories,
   addSupport
 }

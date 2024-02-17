@@ -12,7 +12,8 @@ const {
   verifySenderEmailDomain,
   verifySenderEmailApp,
   removeSenderEmail,
-  addorEditCategory,
+  addCategory,
+  editCategory,
   getCategories,
   addSupport
 } = require('../controllers/workspace.controller');
@@ -28,7 +29,8 @@ router.delete('/sender-email/:id', authorization, removeSenderEmail);
 router.get('/verify-email', verifySenderEmail);
 router.post('/verify-email', verifySenderEmailApp);
 
-router.post('/category', authorization, addorEditCategory);
+router.post('/category', authorization, addCategory);
+router.put('/category/:id', authorization, editCategory);
 router.get('/category', authorization, getCategories);
 
 router.post('/support', addSupport);

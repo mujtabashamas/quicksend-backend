@@ -4,7 +4,7 @@ const strategyModel = require('../models/strategy.model');
 const categoryModel = require('../models/category.model');
 const strategyTaskModel = require('../models/strategyTask.model');
 
-const addorEditEmailStrategy = async (req, res) => {
+const addEmailStrategy = async (req, res) => {
   try {
     let { name, category } = req.body;
     const userId = req.user._id;
@@ -17,20 +17,45 @@ const addorEditEmailStrategy = async (req, res) => {
 
     let strategy = await strategyModel.findOne({ name, workspaceId });
     if (strategy) {
-      strategy.name = name;
-      strategy.category = category;
-      strategy.categoryId = categoryExist._id;
-      strategy = await strategy.save();
-
-      return res.status(200).json({ message: 'Strategy updated successfully', result: strategy });
-    } else {
-      strategy = new strategyModel({
-        name, category, userId, workspaceId, categoryId: categoryExist._id
-      });
-      strategy = await strategy.save();
-
-      return res.status(200).json({ message: 'Strategy added successfully', result: strategy });
+      return res.status(409).json({ message: 'Strategy already exists', result: false });
     }
+
+    strategy = new strategyModel({
+      name, category, userId, workspaceId, categoryId: categoryExist._id
+    });
+    strategy = await strategy.save();
+
+    return res.status(200).json({ message: 'Strategy added successfully', result: strategy });
+
+  } catch (error) {
+    return res.status(500).json({ message: error.message, result: false });
+  }
+}
+
+const editEmailStrategy = async (req, res) => {
+  try {
+    let { name, category } = req.body;
+    const userId = req.user._id;
+    const workspaceId = req.user.defaultWorkspaceId;
+    const strategyId = req.params.id;
+
+    let categoryExist = await categoryModel.findOne({ name: category, workspaceId });
+    if (!categoryExist) {
+      return res.status(404).json({ message: 'Category not found', result: false });
+    }
+
+    let strategy = await strategyModel.findOne({ _id: strategyId, workspaceId });
+    if (!strategy) {
+      return res.status(404).json({ message: 'Strategy not found', result: false });
+    }
+
+    strategy.name = name;
+    strategy.category = category;
+    strategy.categoryId = categoryExist._id;
+    strategy = await strategy.save();
+
+    return res.status(200).json({ message: 'Strategy updated successfully', result: strategy });
+
   } catch (error) {
     return res.status(500).json({ message: error.message, result: false });
   }
@@ -119,7 +144,8 @@ const startEmailStrategy = async (req, res) => {
 }
 
 module.exports = {
-  addorEditEmailStrategy,
+  addEmailStrategy,
+  editEmailStrategy,
   deleteEmailStrategy,
   getEmailStrategies,
   getEmailStrategy,
