@@ -510,6 +510,7 @@ const editCategory = async (req, res) => {
       return res.status(400).json({ message: 'Category not found', result: false });
     }
 
+    category.name = name;
     category.senderEmail = senderEmail;
     category.senderEmailId = senderEmailExist._id;
     category = await category.save();
