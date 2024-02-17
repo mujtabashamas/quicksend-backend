@@ -68,9 +68,11 @@ const addUsersToWorkspace = async (req, res) => {
 
     let password = generatePassword(8);
     console.log(password);
+    let code = uuidv4();
     let newUser = new userModel({
       firstName,
       lastName,
+      code,
       email,
       password,
       defaultWorkspaceId: workspace._id,
@@ -81,7 +83,11 @@ const addUsersToWorkspace = async (req, res) => {
     workspace.userIds.push(newUser._id);
     workspace = await workspace.save();
 
-    // send email here
+    // send email heres
+    let verifyLink = `${CONSTANTS.APP_BACKEND_URL}/api/auth/verify?code=${code}`;
+    console.log(verifyLink);
+    let template = accountSenderEmailVerificationTemplate(`Welcome to ${CONSTANTS.APP_NAME}`, email, password, verifyLink);
+    await sendMail(email, `Welcome to ${CONSTANTS.APP_NAME}`, template);
 
     return res.status(200).json({ message: 'User added', result: true });
   } catch (err) {

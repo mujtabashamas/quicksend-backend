@@ -176,7 +176,7 @@ const verifyEmail = async (req, res) => {
 
     let user = await userModel.findOne({ code })
     if (!user) {
-      return res.status(422).json({ message: 'User does not exists', result: false })
+      return res.redirect(`${CONSTANTS.APP_URL}`);
     }
 
     if (user.code !== code) {
