@@ -553,6 +553,32 @@ const getCategories = async (req, res) => {
   }
 }
 
+const deleteCategory = async (req, res) => {
+  try {
+    let user = req.user;
+    let workspace = await workspaceModel.findById(user.defaultWorkspaceId);
+    if (!workspace) {
+      return res.status(400).json({ message: 'Workspace not found', result: false });
+    }
+
+    const categoryId = req.params.id;
+
+    let category = await categoryModel.findOne({ _id: categoryId, workspaceId: workspace._id });
+    if (!category) {
+      return res.status(400).json({ message: 'Category not found', result: false });
+    }
+
+    // add checks
+
+    await categoryModel.deleteOne({ _id: categoryId });
+
+    return res.status(200).json({ message: 'Category deleted', result: true });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: 'Internal server error', result: false });
+  }
+}
+
 // support management
 const addSupport = async (req, res) => {
   try {
@@ -591,5 +617,6 @@ module.exports = {
   addCategory,
   editCategory,
   getCategories,
-  addSupport
+  addSupport,
+  deleteCategory
 }
